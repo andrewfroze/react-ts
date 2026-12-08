@@ -1,3 +1,34 @@
-.weather-search-results__placeholder {
+.weather-search-results__message {
   color: var(--color-text-muted);
+}
+
+.weather-search-results__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weather-search-results__item {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.weather-search-results__location {
+  width: 100%;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.weather-search-results__location[aria-expanded='true'] {
+  border-color: var(--color-primary);
+}
+
+.weather-search-results__details {
+  padding: 0.75rem;
+  border-left: 0.25rem solid var(--color-primary);
+  background: var(--color-surface);
 }

@@ -260,6 +260,70 @@
 
 - **Did:** Added the decorative emoji magnifier inside the city input on its right side, keeping the native search input and its clear control; retained the button magnifier.
 - **Options considered:** Draw the decorative emoji with a wrapper pseudo-element or render it as a separate element; compare maintenance simplicity and interaction with the native search clear control. Read Feature 2 in `docs/TASK.md` and reviewed the shared Input.
-- **Decision & justification:** Use a CSS pseudo-element on a wrapper — “на данный момент простота”.
+- **Decision & justification:** Use a CSS pseudo-element on a wrapper — “simplicity for now.”
 - **Concepts explained:** The icon is decorative and should not interfere with the controlled input or its native search behavior.
 - **TODO:** None.
+
+## 2026-12-08 — Planning Open-Meteo search
+
+- **Did:** Recorded the API and request-lifecycle choices before implementation.
+- **Options considered:** Place the client in `shared/api` or `entities/weather/api`; automatically use the first geocoding match or show candidate cities; cancel requests or ignore stale responses. Read Features 3 and 6 in `docs/TASK.md` and `docs/hooks.md` → _Basic Hooks_ (`useEffect`).
+- **Decision & justification:** Put the client in `shared/api` because “there may be requests for other pages later, and they will be available everywhere from shared”; show candidate matches so “users do not have to enter the full city name to find the intended city”; cancel with `AbortController` “to avoid leaving unnecessary requests running.”
+- **Concepts explained:** City-name geocoding and weather-by-coordinate lookup are separate API requests; the selected units apply to the weather request.
+- **TODO:** Resolve the proposed live-search flow against the task's required Search button and submit behavior; decide async state ownership and test scope before implementation.
+
+## 2026-12-08 — Choosing the search trigger
+
+- **Did:** Kept the Search button and recorded submit as the search trigger.
+- **Options considered:** Submit-only; submit plus debounced live-search; live-search without a button. Compared task compliance with the interaction model. Read Features 2 and 3 in `docs/TASK.md`.
+- **Decision & justification:** Keep the button and search on submit because “following the assignment is more important.”
+- **Concepts explained:** The task explicitly requires both a Search button and fetch on submit.
+- **TODO:** Clarify whether the previously proposed 300 ms input debounce and immediate request on units change are withdrawn or should coexist with submit behavior.
+
+## 2026-12-08 — Resolving submit and units behavior
+
+- **Did:** Resolved the live-search conflict: typing does not issue or cancel requests; only a subsequent submit cancels an active search. Units changes apply to the next search and do not request immediately.
+- **Options considered:** Debounced requests while typing or submit-only; immediate forecast refetch on unit changes or apply units on the next search.
+- **Decision & justification:** Do not cancel on input because “it is convenient: a request is not canceled if you accidentally type something or change the units”; apply units on the next search because “requests should happen only on submit.”
+- **Concepts explained:** The request uses the submitted city-and-units snapshot, not draft values changed afterward.
+- **TODO:** Decide where async state/effect logic lives, what selecting a candidate triggers, and the tests before implementation.
+
+## 2026-12-08 — Choosing weather-search state ownership
+
+- **Did:** Assigned async search state to the existing SearchContext and chose to fetch a candidate's weather when that candidate is selected.
+- **Options considered:** Extend SearchContext or place state in a widget-level custom hook; fetch weather for each candidate up front or only for the selected candidate. Read `docs/hooks.md` → Context in Hooks and Custom Hooks.
+- **Decision & justification:** Use SearchContext because “these states also belong to the same page that the context already wraps”; fetch on selection “to avoid making many unnecessary requests.”
+- **Concepts explained:** Geocoding candidates include coordinates; forecast lookup can wait until the user selects one.
+- **TODO:** Choose test scope and network mocking before implementation.
+
+## 2026-12-08 — Choosing Open-Meteo test coverage
+
+- **Did:** Chose tests for the API contract, submitted units, candidate selection, loading/error/empty states, and cancellation when a new submit supersedes an old request.
+- **Options considered:** Behavior-focused API and UI tests, plus Vitest fetch mocks or MSW. Read the Vitest and React Testing Library links in `docs/README.md`.
+- **Decision & justification:** Cover “the app's main stated functionality for now, without edge cases or negative scenarios except for the error state”; use Vitest fetch mocks; also verify a later submit cancels the previous request and only its response is rendered.
+- **Concepts explained:** Mocking `fetch` keeps tests independent of Open-Meteo and avoids real network requests.
+- **TODO:** Implement the selected API client and search behavior.
+
+## 2026-12-08 — Adding the Open-Meteo API client
+
+- **Did:** Added a shared client for geocoding candidates and current weather, validating API payloads and passing abort signals through to `fetch`; added mocked API contract tests for candidate mapping, metric/imperial temperature parameters, and service errors.
+- **Options considered:** API client in the shared layer, as selected; use Vitest `fetch` mocks, as selected.
+- **Decision & justification:** Follow the previously recorded client-location and test-strategy decisions.
+- **Concepts explained:** Geocoding searches by city name; current weather is fetched by coordinates, with `temperature_unit` mapped from the selected units. `AbortSignal` can be passed through a client so the caller can cancel active network work.
+- **TODO:** Connect submit state, effects, and result UI to the client.
+
+## 2026-12-08 — Extracting weather search state logic
+
+- **Did:** Recorded the custom-hook boundary before connecting the client to the page.
+- **Options considered:** Keep async state/effects in `SearchContextProvider` or extract them into `useWeatherSearch`; compare provider simplicity with keeping API data separate from UI state.
+- **Decision & justification:** Extract `useWeatherSearch` because “API data is better kept separate from UI state.”
+- **Concepts explained:** A custom hook can encapsulate stateful request behavior while the Context Provider exposes that state/actions to the form and results.
+- **TODO:** Implement and test the connected search flow.
+
+## 2026-12-08 — Connecting city search to current weather
+
+- **Did:** Connected submit to geocoding with the submitted city-and-units snapshot; displayed candidate cities, fetched forecast for the selected candidate, and rendered loading, empty, error, and weather states. Added a reusable shared spinner and mocked user-flow tests.
+- **Options considered:** Follow the previously logged choices: submit-only, candidates for user selection, forecast on selection, `AbortController` cleanup, Context exposure with `useWeatherSearch` keeping API state separate, and Vitest fetch mocks.
+- **Decision & justification:** Implemented the student's recorded interaction and architecture decisions.
+- **Concepts explained:** Editing draft fields does not change an in-flight request; a new submit updates the request snapshot and aborts the previous effect. The selected units map to Open-Meteo's temperature parameter.
+- **TODO:** None for this search-and-current-weather slice.

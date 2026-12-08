@@ -5,17 +5,5 @@
 
 .city-input__control {
   width: 100%;
-  padding-right: 3rem;
-}
-
-.city-input__wrapper::after {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  transform: translateY(-50%);
-  content: '🔍';
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-  font-size: 1.1em;
-  line-height: 1;
-  pointer-events: none;
+  padding-right: 1rem;
 }
