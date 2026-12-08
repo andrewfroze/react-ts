@@ -327,3 +327,140 @@
 - **Decision & justification:** Implemented the student's recorded interaction and architecture decisions.
 - **Concepts explained:** Editing draft fields does not change an in-flight request; a new submit updates the request snapshot and aborts the previous effect. The selected units map to Open-Meteo's temperature parameter.
 - **TODO:** None for this search-and-current-weather slice.
+
+## 2026-12-08 — Choosing saved-location state management
+
+- **Did:** Recorded the state tool for the saved-locations collection before implementation.
+- **Options considered:** `useState` with functional updates/pure helpers or `useReducer` with explicit actions; compare add/remove/refetch consistency, per-item lifecycle transitions, and isolated update-logic tests. Read `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`).
+- **Decision & justification:** Use `useReducer` because “it helps describe business logic for different actions separately, and as a pure function it lets me test a specific transition without rendering a component.”
+- **Concepts explained:** The `SavedLocation` shape is fixed by the task; the reducer choice controls how collection updates and per-item statuses are expressed.
+- **TODO:** Decide cleanup for per-item refetch effects before implementation.
+
+## 2026-12-08 — Choosing saved-location request cleanup
+
+- **Did:** Recorded the cleanup strategy for individual saved-location refetch effects.
+- **Options considered:** Abort an active request in effect cleanup or let it finish and ignore stale results; compare unnecessary network work, stale-response races, and updates after removal/unmount. Read `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Use `AbortController` because “there is no need to wait for stale requests; they can be canceled immediately.”
+- **Concepts explained:** Effect cleanup can abort a per-item request when that item is removed, a newer refetch replaces it, or its component unmounts.
+- **TODO:** Decide saved-list state ownership and duplicate-add behavior before implementation.
+
+## 2026-12-08 — Choosing saved-list ownership and behavior
+
+- **Did:** Recorded the saved-list context, duplicate, and refetch-display decisions before implementation.
+- **Options considered:** Extend SearchContext, add a separate SavedLocationsContext, or keep state in the widget; prevent or allow duplicate saves; keep cached weather or clear it during refetch. Compared feature responsibility, history retention, and loading feedback.
+- **Decision & justification:** Use a separate context because “the list is not related to the search form, so its own context is better”; allow duplicates because “it is search history, and the same location can have different results at different times, so I do not want to lose that history”; clear old weather and show the loading spinner because “if the user clicked refetch, they no longer need the old data, but need to see the loading status for the new data.”
+- **Concepts explained:** Saved entries use unique ids even when multiple entries represent the same city; the reducer can preserve each entry as a separate history record.
+- **TODO:** Implement the saved-list model, provider, UI, and per-item refetch.
+
+## 2026-12-08 — Choosing saved-list presentation
+
+- **Did:** Recorded where the saved list and Add action belong, and where per-item refetch loading feedback appears.
+- **Options considered:** A separate widget or a section inside WeatherSearchWidget; Add in weather details or beside the Results heading; loading in the individual list row or the Results section. Compared feature separation, action clarity, and loading feedback.
+- **Decision & justification:** Use a separate widget to keep search history from cluttering search; place Add in weather details because “near Results it is not obvious what we are saving”; show refetch loading in the Results section because “we do not need the old search results and will remove them.”
+- **Concepts explained:** The saved list remains a separate feature even though Add is initiated from current weather details.
+- **TODO:** Clarify how a saved-item refetch uses the shared Results section before implementation.
+
+## 2026-12-08 — Refining saved-item refetch behavior
+
+- **Did:** Clarified that refetch replaces the shared Results content with the fresh result but does not overwrite the old history entry; the fresh result may be saved as another entry. History entries should show date and time.
+- **Options considered:** Replace the existing saved record or preserve it and let the refreshed result become a separate history entry; compare preserving historical snapshots with updating the current saved item.
+- **Decision & justification:** Preserve the old saved entry and allow the new result to be saved beside it; show the fresh result in the shared Results area. The student explained: “we can show the new result in the shared results area during refetch and leave the old entry untouched; we can save the new entry next to the old one. The UI entries should show dates and times.”
+- **Concepts explained:** The fixed per-item `status` field still needs to reflect request lifecycle independently of the cached weather snapshot.
+- **TODO:** Clarify whether “untouched” preserves cached weather/time while status changes, and decide exactly which fields each history row displays.
+
+## 2026-12-08 — Revising saved-location uniqueness
+
+- **Did:** Superseded the earlier choice to allow duplicates; decided that saved locations should be unique and that each row should show city, date/time, and weather.
+- **Options considered:** Allow repeated entries as search history or prevent duplicates as a saved-location collection; for row content, show only timestamps or include city and weather details.
+- **Decision & justification:** Prevent duplicate locations because “this is savedLocations, not savedResults”; show city/date/time/weather “so the user can see the weather and how current the data is.”
+- **Concepts explained:** The display now needs to distinguish a saved location from a separate search-result history entry.
+- **TODO:** Clarify what Add and successful per-item refetch do when the location is already saved.
+
+## 2026-12-08 — Preserving saved weather during refetch
+
+- **Did:** Recorded the choice to preserve cached weather/time while transitioning the item's `status/error`; show refetch progress/result in the shared Results area.
+- **Options considered:** Preserve cached weather/time while status changes or keep the entire saved entry unchanged and track refetch status separately.
+- **Decision & justification:** Unresolved (not student's call) — the selected option was clear, but the response's rationale addressed duplicate prevention rather than cached data; revisit for a one-line justification.
+- **Concepts explained:** The per-item `status` field must still reflect the refetch lifecycle.
+- **TODO:** Decide whether successful refetch updates the existing saved item or only the shared Results area until the user presses Add.
+
+## 2026-12-08 — Finalizing saved-location update behavior
+
+- **Did:** Resolved the remaining saved-location decisions before implementation: identify locations by exact coordinates; update an existing location on Add and after successful refetch; keep old weather visible during loading; show refetch progress on the item's button; keep saved locations in a separate widget without changing search Results.
+- **Options considered:** Identify duplicates by coordinates or normalized name; update an existing match or leave it unchanged; update the saved item automatically after refetch or wait for an explicit action; preserve or clear weather while loading; show progress in the saved row or shared Results. Read Feature 4 in `docs/TASK.md` and `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Match exact coordinates because “the coordinates are stored from search results, so the user saves the location they intended; multiple returned locations in one large city can have different weather and should both be saveable.” Update the matching entry on Add to maintain a unique saved-locations collection. Update the existing saved item immediately after refetch because “the user should not need another action to save the refreshed result.” Keep the previous weather visible while the item's refetch button shows a loader; a specific rationale for preserving that weather was not provided, so justification is still owed. Keep this feature in its own widget and leave search Results unchanged during a saved-item refetch.
+- **Concepts explained:** Coordinate-based identity preserves distinct geocoding results even when they share a city name. The optional `weather` field is an in-memory snapshot here; persistence remains out of scope until Feature 5.
+- **TODO:** Implement the saved-location reducer, provider, widget, Add/Remove actions, and per-item refetch.
+
+## 2026-12-08 — Adding saved-location state model
+
+- **Did:** Added the fixed `SavedLocation` entity and a pure reducer for coordinate-based add/update, removal, and per-item refetch status/weather transitions; added five focused reducer tests.
+- **Options considered:** Covered by the saved-location state and update decisions above.
+- **Decision & justification:** The reducer and transitions follow the student's logged choices: coordinates define identity, Add updates a matching entry, refetch preserves the current weather while loading, and successful/error outcomes update only that item's state.
+- **Concepts explained:** A pure reducer returns a new collection for each action without mutating its input, making lifecycle transitions straightforward to test independently from React.
+- **TODO:** Add the separate context and saved-locations widget, connect Add/Remove, and implement abortable per-item refetch effects.
+
+## 2026-12-08 — Choosing saved-location behavior tests
+
+- **Did:** Recorded the UI and network behavior to verify for Feature 4.
+- **Options considered:** Reducer unit tests plus full RTL flows for add/update, remove, and refetch loading/success/error; or reducer unit tests plus focused RTL flows for add/remove and successful refetch. Use mocked fetch for network isolation. Read `docs/README.md` → Vitest / React Testing Library.
+- **Decision & justification:** Use focused user-flow tests for add/update, remove, and refetch success/error because “these are the main functionality.”
+- **Concepts explained:** Mocked fetch exercises visible loading and error feedback without contacting Open-Meteo.
+- **TODO:** Add the selected RTL tests with the saved-locations UI and refetch effect.
+
+## 2026-12-08 — Implementing saved locations
+
+- **Did:** Connected the saved-location reducer to a separate context and widget. Added current-result Add/Update, per-location Remove and Refetch, row-level loading/error feedback, and abortable `useEffect` requests. Refetch updates the saved record while leaving search Results unchanged; previous weather remains visible during loading and on error. Added reducer and mocked RTL tests, including abort on removal.
+- **Options considered:** Followed the logged decisions for coordinate-based identity, unique saved locations, separate widget/context, row-level refetch feedback, automatic saved-record updates, retained weather, and the focused test scope.
+- **Decision & justification:** Implemented the student's selected behavior. Fahrenheit API temperatures are converted to the required `tempC` stored shape and displayed in the saved location's selected units.
+- **Concepts explained:** The row's effect owns its request and aborts it on removal/unmount; reducer actions keep per-location status and weather updates immutable and isolated.
+- **TODO:** Feature 4 is implemented. Feature 5 persistence remains out of scope. The rationale for retaining old weather while loading is still owed.
+
+## 2026-12-08 — Moving the saved-location action
+
+- **Did:** Recorded the requested placement and icon-only treatment for the current-weather Add/Update action.
+- **Options considered:** Put the action inline to the right of weather details or in the panel's upper-right corner; show only a floppy-disk icon with an accessible name or include visible text. Compare responsive space and action clarity.
+- **Decision & justification:** Place it inline at the right and use an icon only because “it looks better and the icon takes less space on a narrow screen”; show the action in the hover title while retaining an accessible name.
+- **Concepts explained:** An icon-only button still needs an accessible name for assistive technology; the title supplies a visual hover hint.
+- **TODO:** Apply the selected layout and icon.
+
+## 2026-12-08 — Updating the saved-location action layout
+
+- **Did:** Moved the Add/Update action to the right of the weather details and replaced visible text with a floppy-disk icon.
+- **Options considered:** Followed the selected inline-right placement and icon-only presentation; retained the action label in both `aria-label` and `title`.
+- **Decision & justification:** Use the icon-only button because “it looks better and the icon takes less space on a narrow screen.”
+- **Concepts explained:** Decorative icon content is hidden from assistive technology; the button's accessible name and hover title explain the action.
+- **TODO:** None.
+
+## 2026-12-08 — Selecting the Icons8 asset license option
+
+- **Did:** Recorded the attribution decision for the requested Icons8 image.
+- **Options considered:** Use the supplied image with an Icons8 footer link, use it under a license that permits attribution-free use, or use a different icon. Read the Icons8 license at `https://icons8.com/license`.
+- **Decision & justification:** The selected option was to use the image with a footer credit. The accompanying response said the icon would be used without a link, so the rationale for the selected option is unclear; justification is still owed.
+- **Concepts explained:** Icons8's free website use requires a link to Icons8; a footer credit is one accepted placement when the asset is used on the site.
+- **TODO:** Add the requested image and the required attribution link.
+
+## 2026-12-08 — Using the requested save icon
+
+- **Did:** Replaced the floppy-disk emoji with the provided Icons8 image URL and added an Icons8 credit link in the app footer. Kept the button's accessible name and hover title.
+- **Options considered:** Followed the selected image and attribution option; an attribution-free option requires a separate license, otherwise a different icon is needed.
+- **Decision & justification:** Used the image with attribution as selected in the form. The accompanying preference for omitting the link conflicts with the selected option, so its justification remains owed; the free-use license requires the link.
+- **Concepts explained:** The image is decorative to assistive technology; the button label remains accessible independently of the image.
+- **TODO:** None for this icon change.
+
+## 2026-12-08 — Reusing the refresh icon
+
+- **Did:** Recorded the component placement and animation-completion behavior for the supplied refresh SVG.
+- **Options considered:** Keep the icon local to Saved Locations or create it in `shared/ui`; apply the final success/error state immediately and finish the current rotation, or wait for the animation before updating the state. Compared expected reuse and how promptly fresh weather is shown.
+- **Decision & justification:** Put the icon in `shared/ui` because “it looks universal for refreshing anything and may be useful elsewhere.” Show weather as soon as the response arrives; let the icon finish its current revolution before stopping because “the animation can finish as it finishes.”
+- **Concepts explained:** A CSS iteration event can stop the rotation at a full-turn boundary, returning the icon to its original orientation without a visible jump.
+- **TODO:** None.
+
+## 2026-12-08 — Implementing the animated refetch icon
+
+- **Did:** Added the supplied refresh SVG as a reusable `shared/ui` component and replaced the refetch loader with a spinning icon. The response updates weather/status immediately; the icon stops after completing its current rotation. Added an animation-boundary test.
+- **Options considered:** Followed the selected reusable-component and finish-current-rotation behavior.
+- **Decision & justification:** Implemented the student's recorded choice.
+- **Concepts explained:** The SVG ref listens for the native `animationiteration` event and removes its listener on cleanup, so stopping waits for a full turn and does not jump.
+- **TODO:** None.
+- **Validation:** 19 tests passed; coverage is 89.71% statements, 81.12% branches, 100% functions, and 89.45% lines. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.

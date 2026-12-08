@@ -32,3 +32,30 @@
   border-left: 0.25rem solid var(--color-primary);
   background: var(--color-surface);
 }
+
+.weather-search-results__weather {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.weather-search-results__weather-details {
+  min-width: 0;
+}
+
+.weather-search-results__weather-details p {
+  margin: 0 0 0.5rem;
+}
+
+.weather-search-results__save {
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  padding: 0.5rem;
+}
+
+.weather-search-results__save img {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}

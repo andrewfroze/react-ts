@@ -1,0 +1,24 @@
+.shared-refresh-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.shared-refresh-icon--spinning {
+  animation: shared-refresh-icon-rotation 0.8s linear infinite;
+}
+
+@keyframes shared-refresh-icon-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shared-refresh-icon--spinning {
+    animation-duration: 1.6s;
+  }
+}

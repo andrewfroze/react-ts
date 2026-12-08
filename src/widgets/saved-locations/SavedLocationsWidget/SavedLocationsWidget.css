@@ -1,0 +1,11 @@
+.saved-locations-widget__empty {
+  color: var(--color-text-muted);
+}
+
+.saved-locations-widget__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

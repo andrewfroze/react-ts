@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import type { GeocodingCandidate } from '@/shared/api/open-meteo';
 import { SearchContext, type WeatherSearchState } from '@/features/city-search/model';
+import { SavedLocationsContext } from '@/features/saved-locations';
 import { Button, ContentSection, Spinner } from '@/shared/ui';
 import './SearchResults.css';
 
@@ -8,24 +9,53 @@ function getCandidateLabel(candidate: GeocodingCandidate): string {
   return [candidate.name, candidate.admin1, candidate.country].filter(Boolean).join(', ');
 }
 
-function WeatherDetails({ state }: { state: WeatherSearchState }) {
+function WeatherDetails({
+  state,
+  candidate,
+}: {
+  state: WeatherSearchState;
+  candidate: GeocodingCandidate;
+}) {
+  const savedLocations = useContext(SavedLocationsContext);
+  if (savedLocations === null) {
+    throw new Error('WeatherDetails must be rendered inside SavedLocationsProvider.');
+  }
+
   if (state.status === 'weather-loading') {
     return <Spinner label="Loading current weather..." />;
   }
   if (state.status === 'error') {
     return <p role="alert">{state.error}</p>;
   }
-  if (state.status !== 'success' || state.weather === null) {
+  const weather = state.weather;
+  if (state.status !== 'success' || weather === null) {
     return null;
   }
 
+  const isSaved = savedLocations.locations.some(
+    (location) =>
+      location.latitude === candidate.latitude && location.longitude === candidate.longitude,
+  );
+  const actionLabel = isSaved ? 'Update saved location' : 'Add to saved locations';
+
   return (
-    <>
-      <p>
-        Temperature: {state.weather.temperature} {state.weather.units === 'metric' ? '°C' : '°F'}
-      </p>
-      <p>Weather code: {state.weather.weatherCode}</p>
-    </>
+    <div className="weather-search-results__weather">
+      <div className="weather-search-results__weather-details">
+        <p>
+          Temperature: {weather.temperature} {weather.units === 'metric' ? '°C' : '°F'}
+        </p>
+        <p>Weather code: {weather.weatherCode}</p>
+      </div>
+      <Button
+        type="button"
+        className="weather-search-results__save"
+        aria-label={actionLabel}
+        title={actionLabel}
+        onClick={() => savedLocations.saveLocation(candidate, weather)}
+      >
+        <img src="https://img.icons8.com/ios/50/save-as.png" alt="" aria-hidden="true" />
+      </Button>
+    </div>
   );
 }
 
@@ -52,7 +82,7 @@ function CandidateItem({
       </Button>
       {isSelected && (
         <div className="weather-search-results__details">
-          <WeatherDetails state={state} />
+          <WeatherDetails state={state} candidate={candidate} />
         </div>
       )}
     </li>
