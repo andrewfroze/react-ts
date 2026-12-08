@@ -48,6 +48,7 @@ function expectRefetchButtonAnimating(button: HTMLElement, icon: SVGSVGElement) 
 
 beforeEach(() => {
   fetchMock.mockReset();
+  window.localStorage.clear();
   vi.stubGlobal('fetch', fetchMock);
 });
 
@@ -210,4 +211,84 @@ it('aborts an in-flight refetch when the saved location is removed', async () =>
 
   expect(fetchMock.mock.calls[2]?.[1]?.signal?.aborted).toBe(true);
   expect(within(savedSection).getByText('No saved locations yet.')).toBeInTheDocument();
+});
+
+it('restores saved locations and refreshed weather after a fresh app mount', async () => {
+  const user = userEvent.setup();
+  fetchMock
+    .mockResolvedValueOnce(jsonResponse(bostonCandidates))
+    .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 12, weather_code: 1 } }))
+    .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 16, weather_code: 3 } }));
+  const firstMount = render(<SearchPage />);
+
+  await user.type(screen.getByRole('searchbox', { name: 'City' }), 'Boston');
+  await searchAndSelectBoston(user);
+  await user.click(await screen.findByRole('button', { name: 'Add to saved locations' }));
+
+  const savedSection = await findSavedLocationsSection();
+  await user.click(
+    within(savedSection).getByRole('button', {
+      name: 'Refetch Boston, Massachusetts, United States',
+    }),
+  );
+  expect(await within(savedSection).findByText('Temperature: 16 °C')).toBeInTheDocument();
+
+  firstMount.unmount();
+  render(<SearchPage />);
+
+  const restoredSection = await findSavedLocationsSection();
+  expect(within(restoredSection).getByText('Temperature: 16 °C')).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+});
+
+it('clears malformed storage and warns that saved locations could not be restored', async () => {
+  window.localStorage.setItem('weather-dashboard:saved-locations', '{invalid json');
+  render(<SearchPage />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Saved locations could not be read and were cleared.',
+  );
+  expect(screen.getByText('No saved locations yet.')).toBeInTheDocument();
+  await waitFor(() =>
+    expect(window.localStorage.getItem('weather-dashboard:saved-locations')).toBe('[]'),
+  );
+});
+
+it('keeps refetchable records, normalizes request state, and removes invalid records', async () => {
+  window.localStorage.setItem(
+    'weather-dashboard:saved-locations',
+    JSON.stringify([
+      {
+        id: '42.36,-71.06',
+        name: 'Boston, Massachusetts, United States',
+        latitude: 42.36,
+        longitude: -71.06,
+        units: 'metric',
+        weather: { tempC: 12, code: 1, fetchedAt: 1234 },
+        status: 'loading',
+        error: 'An old error',
+      },
+      { id: 'invalid', name: 'Invalid location', units: 'metric' },
+    ]),
+  );
+  render(<SearchPage />);
+
+  const savedSection = await findSavedLocationsSection();
+  expect(await within(savedSection).findByRole('alert')).toHaveTextContent(
+    'Some saved location data could not be restored and was removed.',
+  );
+  expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
+  expect(
+    within(savedSection).getByRole('button', {
+      name: 'Refetch Boston, Massachusetts, United States',
+    }),
+  ).toBeEnabled();
+  expect(within(savedSection).queryByText('An old error')).not.toBeInTheDocument();
+  expect(within(savedSection).getAllByRole('listitem')).toHaveLength(1);
+  await waitFor(() => {
+    const storedLocations = window.localStorage.getItem('weather-dashboard:saved-locations');
+    expect(storedLocations).toContain('"status":"success"');
+    expect(storedLocations).not.toContain('"error"');
+    expect(storedLocations).not.toContain('Invalid location');
+  });
 });

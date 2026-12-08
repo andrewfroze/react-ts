@@ -1,10 +1,14 @@
-import { createContext, useCallback, useReducer, type PropsWithChildren } from 'react';
+import { createContext, useCallback, type Dispatch, type PropsWithChildren } from 'react';
 import type { SavedLocation, SavedLocationWeather } from '@/entities/saved-location';
 import type { CurrentWeather, GeocodingCandidate } from '@/shared/api/open-meteo';
-import { savedLocationsReducer } from './savedLocationsReducer';
+import { useLocalStorage } from '@/shared/hooks';
+import { fahrenheitToCelsius } from '@/shared/utils';
+import { savedLocationsReducer, type SavedLocationsAction } from './savedLocationsReducer';
+import { deserializeSavedLocations } from './savedLocationsStorage';
 
 interface SavedLocationsContextValue {
   locations: SavedLocation[];
+  persistenceWarning: string | null;
   saveLocation: (candidate: GeocodingCandidate, weather: CurrentWeather) => void;
   removeLocation: (id: string) => void;
   requestRefetch: (id: string) => void;
@@ -16,7 +20,7 @@ export const SavedLocationsContext = createContext<SavedLocationsContextValue | 
 
 function toSavedWeather(weather: CurrentWeather): SavedLocationWeather {
   const tempC =
-    weather.units === 'metric' ? weather.temperature : ((weather.temperature - 32) * 5) / 9;
+    weather.units === 'metric' ? weather.temperature : fahrenheitToCelsius(weather.temperature);
 
   return {
     tempC,
@@ -29,49 +33,75 @@ function getLocationName(candidate: GeocodingCandidate): string {
   return [candidate.name, candidate.admin1, candidate.country].filter(Boolean).join(', ');
 }
 
+function useSavedLocationsActions(dispatch: Dispatch<SavedLocationsAction>) {
+  const saveLocation = useCallback(
+    (candidate: GeocodingCandidate, weather: CurrentWeather) => {
+      dispatch({
+        type: 'add-or-update',
+        location: {
+          id: `${candidate.latitude},${candidate.longitude}`,
+          name: getLocationName(candidate),
+          latitude: candidate.latitude,
+          longitude: candidate.longitude,
+          units: weather.units,
+          weather: toSavedWeather(weather),
+          status: 'success',
+        },
+      });
+    },
+    [dispatch],
+  );
+
+  const removeLocation = useCallback(
+    (id: string) => {
+      dispatch({ type: 'remove', id });
+    },
+    [dispatch],
+  );
+
+  const requestRefetch = useCallback(
+    (id: string) => {
+      dispatch({ type: 'refetch-requested', id });
+    },
+    [dispatch],
+  );
+
+  const completeRefetch = useCallback(
+    (id: string, weather: CurrentWeather) => {
+      dispatch({ type: 'refetch-succeeded', id, weather: toSavedWeather(weather) });
+    },
+    [dispatch],
+  );
+
+  const failRefetch = useCallback(
+    (id: string, error: string) => {
+      dispatch({ type: 'refetch-failed', id, error });
+    },
+    [dispatch],
+  );
+
+  return { saveLocation, removeLocation, requestRefetch, completeRefetch, failRefetch };
+}
+
 export function SavedLocationsProvider({ children }: PropsWithChildren) {
-  const [locations, dispatch] = useReducer(savedLocationsReducer, []);
-
-  const saveLocation = useCallback((candidate: GeocodingCandidate, weather: CurrentWeather) => {
-    dispatch({
-      type: 'add-or-update',
-      location: {
-        id: `${candidate.latitude},${candidate.longitude}`,
-        name: getLocationName(candidate),
-        latitude: candidate.latitude,
-        longitude: candidate.longitude,
-        units: weather.units,
-        weather: toSavedWeather(weather),
-        status: 'success',
-      },
-    });
-  }, []);
-
-  const removeLocation = useCallback((id: string) => {
-    dispatch({ type: 'remove', id });
-  }, []);
-
-  const requestRefetch = useCallback((id: string) => {
-    dispatch({ type: 'refetch-requested', id });
-  }, []);
-
-  const completeRefetch = useCallback((id: string, weather: CurrentWeather) => {
-    dispatch({ type: 'refetch-succeeded', id, weather: toSavedWeather(weather) });
-  }, []);
-
-  const failRefetch = useCallback((id: string, error: string) => {
-    dispatch({ type: 'refetch-failed', id, error });
-  }, []);
+  const {
+    state: locations,
+    dispatch,
+    warning: persistenceWarning,
+  } = useLocalStorage(
+    'weather-dashboard:saved-locations',
+    savedLocationsReducer,
+    [],
+    deserializeSavedLocations,
+  );
+  const actions = useSavedLocationsActions(dispatch);
 
   return (
     <SavedLocationsContext.Provider
       value={{
         locations,
-        saveLocation,
-        removeLocation,
-        requestRefetch,
-        completeRefetch,
-        failRefetch,
+        persistenceWarning,
+        ...actions,
       }}
     >
       {children}

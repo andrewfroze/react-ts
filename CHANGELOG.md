@@ -464,3 +464,69 @@
 - **Concepts explained:** The SVG ref listens for the native `animationiteration` event and removes its listener on cleanup, so stopping waits for a full turn and does not jump.
 - **TODO:** None.
 - **Validation:** 19 tests passed; coverage is 89.71% statements, 81.12% branches, 100% functions, and 89.45% lines. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.
+
+## 2026-12-08 — Choosing the local-storage hook API
+
+- **Did:** Recorded the API choice for the required reusable `useLocalStorage` hook.
+- **Options considered:** A generic state-like hook returning `[value, setValue]`, or a reducer-like hook returning `[state, dispatch]`; compared preservation of the existing reducer flow, ownership of persistence, and reusability. Read `docs/hooks.md` → Custom Hooks and Advanced Hooks (`useReducer`).
+- **Decision & justification:** Choose the state-like API because “we only need to read the state for persistence and set the state during initialization, so `useState` works without extra overhead.”
+- **Concepts explained:** A custom hook can encapsulate stateful logic while returning a familiar state/update interface.
+- **TODO:** Decide persistence test coverage, then implement the hook and connect it to saved locations.
+
+## 2026-12-08 — Choosing persistence tests
+
+- **Did:** Recorded a focused test strategy for saved-location persistence.
+- **Options considered:** More isolated hook cases plus an app remount flow, or compact hook checks plus a user flow that saves and restores records; compare user-visible guarantees, implementation details, and corrupted stored JSON. Read `docs/README.md` → Vitest / React Testing Library.
+- **Decision & justification:** Use compact hook checks and a save/restore flow across a fresh mount because “the tests should protect restoring records from storage when the page loads and saving new data to storage when refreshing the page and adding/updating a record.”
+- **Concepts explained:** A page reload destroys the current React tree and mounts the app again; `localStorage` survives that reload.
+- **TODO:** Decide how transient request status/error fields should be restored before implementation.
+
+## 2026-12-08 — Choosing restored request status
+
+- **Did:** Recorded how saved-location request status is reconstructed after loading persisted records.
+- **Options considered:** Restore `status` and `error` exactly as stored, or treat request lifecycle fields as transient and derive a fresh status from cached weather; compare what represents durable location data with what represents an in-flight request. Read `docs/TASK.md` → Feature 4 and `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Normalize transient fields on restore because “only `success` is persistent; the others are temporary.”
+- **Concepts explained:** Persisted weather can represent a completed result, while an old `loading` state cannot indicate an active request after reload.
+- **TODO:** Implement the hook and persistence integration.
+
+## 2026-12-08 — Preserving reducer-based saved-location state
+
+- **Did:** Revised the local-storage hook API choice to preserve the existing saved-location state architecture.
+- **Options considered:** Keep the state-like hook and apply the reducer through functional state updates, or use a reducer-like hook that owns storage hydration/persistence while retaining `state/dispatch`; compare compatibility with the current provider and preserving its action flow. Read `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`).
+- **Decision & justification:** Use the reducer-like hook because “it is important not to rework what is already done.”
+- **Concepts explained:** A custom hook can encapsulate persistence while exposing the reducer interface already used by the provider.
+- **TODO:** Decide how invalid stored JSON should surface, then implement.
+
+## 2026-12-08 — Handling invalid saved data
+
+- **Did:** Recorded recovery behavior for malformed local storage data.
+- **Options considered:** Preserve an unreadable value and surface an error, or remove it and continue with a visible warning; for parseable collections, retain refetchable entries and discard entries missing required data. Compared recovery on next launch with preserving records that still contain refetch data. Read `docs/hooks.md` → Custom Hooks and `docs/README.md` → Error Boundary.
+- **Decision & justification:** Clear syntactically unreadable storage and show a warning because “the priority is not to get the error on the next launch.” Keep entries that still contain required refetch data; remove entries that do not.
+- **Concepts explained:** Local storage can contain stale or malformed JSON; recoverable records can be validated individually while request status is normalized on restore.
+- **TODO:** Implement persistence, restoration, and the selected warning behavior.
+
+## 2026-12-08 — Implementing saved-location persistence
+
+- **Did:** Added a reusable reducer-aware `useLocalStorage` hook and connected it to `SavedLocationsProvider`. Saved records now restore after a fresh app mount and are written after reducer updates. Restoration validates required location/refetch data, derives `success` or `idle` from cached weather, clears stale errors, drops invalid records, and displays a warning when data cannot be recovered.
+- **Options considered:** Followed the selected reducer-like hook API, focused hook and save/restore tests, transient-status normalization, and invalid-data recovery behavior.
+- **Decision & justification:** Implemented the student's recorded choices, preserving the existing reducer flow and retaining recoverable locations.
+- **Concepts explained:** A custom hook can combine lazy hydration with reducer state; a browser reload remounts React while browser storage remains available.
+- **TODO:** None.
+- **Validation:** 24 tests passed; coverage is 89.65% statements, 81.37% branches, 100% functions, and 89.43% lines. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.
+
+## 2026-12-09 — Choosing the temperature utility location
+
+- **Did:** Recorded where shared Fahrenheit/Celsius conversion functions should live.
+- **Options considered:** Place them in `src/shared/utils/temperature.ts` for cross-layer reuse, or in `src/entities/weather/model/temperature.ts` as part of the weather model; compare ownership of domain logic and current/future call sites.
+- **Decision & justification:** Use `src/shared/utils/temperature.ts` because “it can be reused in different parts of the application.”
+- **Concepts explained:** A pure conversion utility can be shared by persistence and display without coupling either to the other.
+- **TODO:** None.
+
+## 2026-12-09 — Extracting temperature conversions
+
+- **Did:** Added `fahrenheitToCelsius` and `celsiusToFahrenheit` to the shared temperature utility and reused them when saving and displaying saved weather.
+- **Options considered:** Followed the selected shared utility location for both conversion directions.
+- **Decision & justification:** Implemented the student's recorded choice.
+- **Concepts explained:** Keeping these conversions pure lets the model and UI share the same formulas without duplicating them.
+- **TODO:** None.
+- **Validation:** 7 saved-location tests passed. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.

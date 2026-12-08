@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import type { SavedLocation } from '@/entities/saved-location';
 import { SavedLocationsContext } from '@/features/saved-locations';
 import { getCurrentWeather, type CurrentWeather } from '@/shared/api/open-meteo';
+import { celsiusToFahrenheit } from '@/shared/utils';
 import { Button, RefreshIcon } from '@/shared/ui';
 import './SavedLocationItem.css';
 
@@ -15,7 +16,9 @@ function formatTemperature(location: SavedLocation): string | null {
   }
 
   const temperature =
-    location.units === 'metric' ? location.weather.tempC : (location.weather.tempC * 9) / 5 + 32;
+    location.units === 'metric'
+      ? location.weather.tempC
+      : celsiusToFahrenheit(location.weather.tempC);
   const roundedTemperature = Math.round(temperature * 10) / 10;
 
   return `${roundedTemperature} ${location.units === 'metric' ? '°C' : '°F'}`;

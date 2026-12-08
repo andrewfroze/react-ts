@@ -2,6 +2,10 @@
   color: var(--color-text-muted);
 }
 
+.saved-locations-widget__warning {
+  color: var(--color-error);
+}
+
 .saved-locations-widget__list {
   display: grid;
   gap: 0;

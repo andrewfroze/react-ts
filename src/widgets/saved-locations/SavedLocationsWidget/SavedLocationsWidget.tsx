@@ -12,6 +12,11 @@ export function SavedLocationsWidget() {
 
   return (
     <ContentSection title="Saved locations">
+      {savedLocations.persistenceWarning !== null && (
+        <p className="saved-locations-widget__warning" role="alert">
+          {savedLocations.persistenceWarning}
+        </p>
+      )}
       {savedLocations.locations.length === 0 ? (
         <p className="saved-locations-widget__empty">No saved locations yet.</p>
       ) : (
