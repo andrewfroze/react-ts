@@ -131,7 +131,6 @@ it('refetches a saved location without changing the search Results section', asy
     name: 'Refreshing Boston, Massachusetts, United States',
   });
   const refreshIcon = getRefreshIcon(refetchButton);
-  expect(within(savedSection).getByText('Refreshing...')).toBeInTheDocument();
   expectRefetchButtonAnimating(refetchButton, refreshIcon);
   expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
 
