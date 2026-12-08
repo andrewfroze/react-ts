@@ -1,0 +1,11 @@
+:root {
+  --font-family-base: system-ui, sans-serif;
+  --color-text: #172033;
+  --color-background: #f3f6fb;
+  --color-surface: #fff;
+  --color-border: #d5deeb;
+  --color-control-border: #aebbd0;
+  --color-primary: #2257a5;
+  --color-on-primary: #fff;
+  --color-text-muted: #596579;
+}

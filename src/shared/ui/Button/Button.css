@@ -1,0 +1,10 @@
+.shared-button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.375rem;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  cursor: pointer;
+  font: inherit;
+}

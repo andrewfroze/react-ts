@@ -7,3 +7,259 @@
 - **Decision & justification:** Forbid only `@ts-ignore` because the task specifically requires banning it, and the rule should prevent bypassing type checks.
 - **Concepts explained:** A lint rule can forbid a specific TypeScript directive without blocking all others.
 - **TODO:** Oxlint could not run because Windows blocked its native binding; the JSON and rule setting were checked directly.
+
+## 2026-12-08 — Search layout and state access
+
+- **Did:** Recorded the planned search-page composition and state-sharing approach before implementation.
+- **Options considered:** A page composing form and results directly or a search widget containing both; a combined form or separate controls; props or Context for passing state. Compared component boundaries, nesting, and which components read the state. Read `docs/TASK.md` → Feature 2 / Technical Requirements and `docs/hooks.md` → Basic Hooks (`useState`, `useContext`).
+- **Decision & justification:** Use a search widget containing the form and results, with separate controls inside the form; use Context because the state passes through several layers from the page to the city input, avoiding prop drilling.
+- **Concepts explained:** Context can provide state to nested consumers without threading props through each intermediate component.
+- **TODO:** Implement the agreed layout and controlled search controls.
+
+## 2026-12-08 — Creating the UI scaffold
+
+- **Did:** Added skeletons for the agreed app/entities/pages/features/widgets/shared layers, including separate search controls and a results area. State and weather fetching remain unwired.
+- **Options considered:** Scaffold file/component structure first or combine it with behavior; compared the student's preference to add the logic after reviewing the structure.
+- **Decision & justification:** Scaffold files first; the student will add the logic afterward.
+- **Concepts explained:** The component shells establish page/widget/feature boundaries without committing to state or fetch behavior.
+- **TODO:** Connect Context and controlled city input, make units stateful, and add search behavior and real results.
+
+## 2026-12-08 — Saved-location state tool
+
+- **Did:** Not addressed in the UI-scaffolding step.
+- **Options considered:** `useState` or `useReducer` for collection updates and per-item fetch status; compare add/remove/refetch consistency, lifecycle expression, and isolated testing. Read `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`).
+- **Decision & justification:** Unresolved (not student's call) — saved locations were outside this slice; revisit before implementing the collection.
+- **Concepts explained:** —
+- **TODO:** Choose and justify the state tool before implementing saved locations.
+
+## 2026-12-08 — Fetch effect cleanup
+
+- **Did:** Not addressed in the UI-scaffolding step.
+- **Options considered:** Abort requests or ignore stale responses; assess cleanup, unmount behavior, and duplicate requests. Read `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Unresolved (not student's call) — fetching was outside this slice; revisit before adding search and refetch effects.
+- **Concepts explained:** —
+- **TODO:** Decide the cleanup approach before implementing effects.
+
+## 2026-12-08 — Custom-hook boundary
+
+- **Did:** Not addressed in the UI-scaffolding step.
+- **Options considered:** Keep logic inline or extract reusable/testable logic into a custom hook. Read `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Unresolved (not student's call) — hook boundaries were outside this slice; revisit before extracting additional logic.
+- **Concepts explained:** —
+- **TODO:** Decide what logic beyond required persistence belongs in custom hooks.
+
+## 2026-12-08 — Error Boundary design
+
+- **Did:** Not addressed in the UI-scaffolding step.
+- **Options considered:** Boundary placement, fallback and recovery behavior, logging versus user-facing errors, and the test trigger. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** Unresolved (not student's call) — the Error Boundary was outside this slice; revisit before implementing it.
+- **Concepts explained:** —
+- **TODO:** Choose the boundary behavior before implementation.
+
+## 2026-12-08 — Testing strategy
+
+- **Did:** Not addressed in the UI-scaffolding step.
+- **Options considered:** Which behavior is user-visible versus an implementation detail, and how to mock network calls with RTL/Vitest. Read `docs/README.md` → Vitest / React Testing Library.
+- **Decision & justification:** Unresolved (not student's call) — feature tests were outside this slice; revisit before adding them.
+- **Concepts explained:** —
+- **TODO:** Decide the behavior-focused test cases before expanding the suite.
+
+## 2026-12-08 — Shared form controls
+
+- **Did:** Recorded the API choice for shared Button, Input, and Select components before implementation.
+- **Options considered:** Thin native-element wrappers accepting React's native props, with labels and options in features; or higher-level fields that accept props such as `label`, `options`, and `variant`. Compared reuse, accessible labels, and how much feature knowledge belongs in shared. Read `docs/TASK.md` → Feature 2 / Technical Requirements and reviewed the existing shared and feature controls.
+- **Decision & justification:** Use thin wrappers with native React props; labels and options stay in features, avoiding repeated code and styles when adding standard controls.
+- **Concepts explained:** Native React prop types preserve standard HTML attributes and event handlers while letting feature components own field-specific semantics.
+- **TODO:** Add shared controls and migrate the current search controls to them.
+
+## 2026-12-08 — Adding shared controls
+
+- **Did:** Added shared `Button`, `Input`, and `Select` wrappers that accept native React props, moved base control styles into shared CSS, and updated the city, units, and search controls to use them.
+- **Options considered:** Native-prop wrappers versus higher-level controls bundling labels/options; compared reuse, accessibility, and flexibility.
+- **Decision & justification:** Kept labels and options in feature components and used native-prop wrappers to avoid duplicating standard control code and styles.
+- **Concepts explained:** `ComponentPropsWithoutRef` supplies each wrapper with the corresponding native element's typed props.
+- **TODO:** Add controlled input and units state, wire the Context provider, and implement search behavior.
+
+## 2026-12-08 — Connecting search state through Context
+
+- **Did:** Recorded the state ownership and consumer wiring before implementation.
+- **Options considered:** Keep state local to each control or own it in `SearchPage` and provide it to nested controls through Context; compared controlled form behavior and how values reach the feature components. Read `docs/TASK.md` → Feature 2 and `docs/hooks.md` → Basic Hooks (`useState`, `useContext`).
+- **Decision & justification:** Keep `citySearch` and `units` in `SearchPage` with `useState` and expose their values/setters through Context so nested controls can update them without prop drilling.
+- **Concepts explained:** A controlled input renders the state value and reports edits through its change handler.
+- **TODO:** Connect both controls to the provider.
+
+## 2026-12-08 — Wiring controlled search controls
+
+- **Did:** Added `citySearch` and `units` state to `SearchPage`, provided both values and setters through Context, and made `CityInput` and `UnitsSelector` read and update that Context.
+- **Options considered:** State local to each control or page-owned state exposed through Context; compared the required controlled behavior with state access across nested components.
+- **Decision & justification:** Use page-owned `useState` values and Context so both controls stay synchronized with React state without prop drilling.
+- **Concepts explained:** Controlled inputs receive their current value from state and send changes back through an event handler.
+- **TODO:** Add search submission behavior and connect it to weather results.
+
+## 2026-12-08 — Splitting search state contexts
+
+- **Did:** Recorded the choice to separate city and units contexts before moving state into providers.
+- **Options considered:** Keep one context with both values or split into `CitySearchContext` and `UnitsContext`; compare which controls consume each value and whether either needs the other. Read `docs/hooks.md` → Basic Hooks (`useState`, `useContext`).
+- **Decision & justification:** Use two independent contexts because `CityInput` does not need the selected units and `UnitsSelector` does not need the search text.
+- **Concepts explained:** Separate providers can own independent state and expose it only to the components that consume it.
+- **TODO:** Move each `useState` into its provider and compose both providers around the page content.
+
+## 2026-12-08 — Moving state into independent providers
+
+- **Did:** Added `CitySearchContext` and `UnitsContext`, moved each `useState` into its provider, and wrapped the page content with both providers.
+- **Options considered:** One shared provider or independent providers with state owned by each; considered each control's independent state needs.
+- **Decision & justification:** Keep two providers because each control consumes and updates only its own state.
+- **Concepts explained:** A context provider can own local state and expose its value and setter to consumers below it.
+- **TODO:** Add search submission behavior and connect it to weather results.
+
+## 2026-12-08 — Consolidating search state context
+
+- **Did:** Recorded the choice to combine city and units state in one provider before changing the implementation.
+- **Options considered:** One context with two state values or two independent contexts; compare tree simplicity, state coupling, and consumer needs. Read `docs/hooks.md` → Basic Hooks (`useState`, `useContext`).
+- **Decision & justification:** Use one context with both states because the nested-provider composition is not simple enough.
+- **Concepts explained:** One provider can own multiple independent `useState` values and expose them through a single context value.
+- **TODO:** Replace the separate providers with one `SearchContextProvider`.
+
+## 2026-12-08 — Combining search state provider
+
+- **Did:** Replaced the nested city/units providers with one `SearchContextProvider` holding both `useState` values; both controls now consume the combined context.
+- **Options considered:** One provider with both values or separate providers; considered the student's preference for simpler provider composition.
+- **Decision & justification:** Use one context because simplicity is preferred over separating the independent state values.
+- **Concepts explained:** A single context value can expose multiple state values and setters to different consumers.
+- **TODO:** Add search submission behavior and connect it to weather results.
+
+## 2026-12-08 — Adding module barrels and source alias
+
+- **Did:** Recorded the barrel-file scope and import-alias target before implementation.
+- **Options considered:** Add `index.ts` only at module boundaries or in every source directory, including `ui` and `model`; map `@/*` to `src/*` or to the repository root. Compared ease of internal imports, public API scope, and config consistency. Read `docs/TASK.md` → Feature 1 / Technical Requirements and reviewed `tsconfig.json` / `vite.config.ts`.
+- **Decision & justification:** Add `index.ts` in every source directory and map `@/*` to `src/*` so imports within modules can use short paths and the alias does not include `src`.
+- **Concepts explained:** TypeScript path mappings and Vite aliases both need to resolve the same source-root pattern.
+- **TODO:** Add barrels, configure the alias, and migrate source imports.
+
+## 2026-12-08 — Configuring module barrels and alias
+
+- **Did:** Added `index.ts` barrels throughout `src`, migrated internal source imports to `@` paths, configured the alias in TypeScript and Vite, and added `@types/node` for the typed absolute Vite path.
+- **Options considered:** Module-boundary-only or per-directory barrels; source-root or repository-root alias. Used the recorded choices.
+- **Decision & justification:** Export from every directory and map `@/*` to `src/*` so imports stay short and work inside nested modules.
+- **Concepts explained:** TypeScript resolves the alias through `paths`; Vite resolves the same alias at runtime. Barrel files re-export each module's entry points.
+- **TODO:** No remaining work for the alias/barrel setup; dashboard behavior remains to be implemented.
+
+## 2026-12-08 — Separating test files from app source
+
+- **Did:** Recorded the test-directory scope and type-check requirement before moving the existing test.
+- **Options considered:** Move all tests to root `test/` or only relocate the current file; include `test/` in TypeScript checks or leave tests to Vitest transpilation. Compared file discoverability and preserving static type checking. Read `docs/TASK.md` → Feature 8 and `docs/README.md` → Vitest.
+- **Decision & justification:** Use root `test/` for current and future tests, and include it in TypeScript checks, because tests should be easy to find without losing type validation.
+- **Concepts explained:** Vitest can discover tests outside `src`; TypeScript's `include` controls which files are checked by the build.
+- **TODO:** Move `App.test.tsx` to `test/` and add that directory to `tsconfig.json`.
+
+## 2026-12-08 — Moving the smoke test
+
+- **Did:** Moved `App.test.tsx` from `src/` to root `test/` and added `test/` to the TypeScript `include` list.
+- **Options considered:** Vitest auto-discovery versus explicit test inclusion; retained Vitest's existing discovery behavior and TypeScript checking.
+- **Decision & justification:** Keep tests in `test/` so they are easy to find separately from application files while remaining type-checked.
+- **Concepts explained:** A root-level test directory can be discovered by Vitest and checked by `tsc` when included in the config.
+- **TODO:** Place future test files in `test/`.
+
+## 2026-12-08 — Using relative imports inside modules
+
+- **Did:** Recorded the import convention for barrel re-exports and sibling modules before changing paths.
+- **Options considered:** Use relative imports only in barrels or for all internal module imports; retain aliases for cross-module dependencies. Compared local readability with keeping module boundaries visible.
+- **Decision & justification:** Use relative imports within a module and keep `@` for cross-module imports, so internal references are not coupled to the source-root alias.
+- **Concepts explained:** Relative paths identify neighboring files directly; the `@` alias remains useful for imports crossing module boundaries.
+- **TODO:** Update barrel re-exports and sibling imports to relative paths.
+
+## 2026-12-08 — Switching module-internal imports
+
+- **Did:** Changed barrel re-exports and same-module sibling imports to relative paths; retained `@` for cross-module imports.
+- **Options considered:** Relative paths only in barrels or in all module-internal imports; compared readability within modules with clear paths across module boundaries.
+- **Decision & justification:** Use relative paths inside a module so internal imports do not depend on its position under the source-root alias.
+- **Concepts explained:** Barrel files can use `./` and `../` paths while application-level imports continue to use the configured alias.
+- **TODO:** None for this import convention.
+
+## 2026-12-08 — Organizing component and global styles
+
+- **Did:** Recorded the stylesheet structure before refactoring component styles.
+- **Options considered:** CSS Modules or ordinary CSS files with unique class names beside components; combined global styles or separate reset, variables, and app-global files. Compared style isolation, ease of maintenance, and the number of style entry points. Read `docs/TASK.md` → Technical Requirements and reviewed the existing global stylesheet.
+- **Decision & justification:** Use ordinary CSS files beside components with unique class names, and split reset, variables, and global styles because this will be easier to maintain as styles grow.
+- **Concepts explained:** Component-local CSS can stay out of app-wide styles while shared tokens remain available through the style entry point.
+- **TODO:** Move component styles out of `global.css` and split the shared base styles.
+
+## 2026-12-08 — Isolating shared Button styles
+
+- **Did:** Moved the shared Button component into its own folder, added a neighboring `Button.css` with a unique class, and removed Button rules from `global.css`.
+- **Options considered:** Keep Button styles global or colocate them with the component, using ordinary CSS with a unique class as decided.
+- **Decision & justification:** Colocate Button styles so component rules stay with the component and the global stylesheet remains focused on app-wide rules.
+- **Concepts explained:** A CSS file imported by its component can still use ordinary CSS; unique class names prevent collisions.
+- **TODO:** Move the remaining UI components and their styles, then split reset, variables, and app-global rules.
+
+## 2026-12-08 — Isolating shared field styles
+
+- **Did:** Recorded the next slice and the class-name contract for shared controls.
+- **Options considered:** Move shared Input, Select, and ContentSection together or migrate feature-level controls first; considered reuse of the shared primitives. For styling, provide a shared base class and an optional feature-specific class through `className`.
+- **Decision & justification:** Move Input, Select, and ContentSection next; use a shared class for common styles and a passed class for feature-specific styles, as this pattern is reusable across controls.
+- **Concepts explained:** A wrapper can preserve native props while combining its shared class with a consumer-provided class.
+- **TODO:** Give these shared components their own folders and stylesheets.
+
+## 2026-12-08 — Moving shared fields into component folders
+
+- **Did:** Moved Input, Select, and ContentSection into individual folders with neighboring CSS and `index.ts` files; removed their component styles from `global.css`.
+- **Options considered:** Keep shared component rules in the global stylesheet or colocate them with each component; retained feature-specific class support through `className`.
+- **Decision & justification:** Colocate styles with each shared component and keep unique base classes so the components can be extended without broad global selectors.
+- **Concepts explained:** CSS imported by a component stays in the application bundle while its selectors can be uniquely scoped by naming.
+- **TODO:** Move feature and layout styles out of `global.css`, then split reset, variables, and app-global styles.
+
+## 2026-12-08 — Assigning layout style ownership
+
+- **Did:** Recorded where the remaining layout and base styles should live before moving them.
+- **Options considered:** Keep layout selectors in one global stylesheet or colocate App, widget, and form rules with their components; split reset, variables, and app-wide rules or leave them together. Compared ownership by component responsibility and future maintainability. Reviewed the current markup and stylesheet.
+- **Decision & justification:** Put `app-shell` in App, widget layout in WeatherSearchWidget, and form/grid field rules in SearchForm; separate reset, variables, and app-wide rules.
+- **Concepts explained:** Component styles can use shared CSS variables without placing component selectors in the global stylesheet.
+- **TODO:** Move the selected components into folders, colocate their styles, and split shared base styles.
+
+## 2026-12-08 — Colocating layout styles
+
+- **Did:** Moved App, SearchPage, WeatherSearchWidget, SearchResults, and SearchForm into component folders with neighboring CSS and `index.ts` files. Moved app-shell, widget, and form rules out of `global.css`; split reset, variables, and app-global styles into separate files imported by `shared/styles/index.ts`.
+- **Options considered:** Keep component layout rules global or colocate them with their components; keep the base CSS combined or split reset, tokens, and global rules.
+- **Decision & justification:** Follow the selected ownership: App owns `app-shell`, WeatherSearchWidget owns its grid, and SearchForm owns form/field layout; use separate base style files to ease maintenance.
+- **Concepts explained:** CSS custom properties centralize shared values while component styles stay next to their owners.
+- **TODO:** Give CityInput, UnitsSelector, and SearchButton their own folders and styles.
+
+## 2026-12-08 — Isolating feature control styles
+
+- **Did:** Recorded the move of CityInput, UnitsSelector, and SearchButton into component folders with adjacent stylesheets.
+- **Options considered:** Keep feature controls flat or give each control its own folder, CSS file, and barrel; follow the existing component-local style pattern.
+- **Decision & justification:** Give each feature control its own folder and styles so component code and styling are easier to locate and extend.
+- **Concepts explained:** Feature-specific classes can be passed through shared controls alongside their shared base classes.
+- **TODO:** Move the three controls and give SearchButton its feature-specific style class.
+
+## 2026-12-08 — Adding a search magnifier
+
+- **Did:** Recorded the magnifier implementation before adding it.
+- **Options considered:** Inline SVG or a CSS pseudo-element; compare added markup/dependency needs and ease of styling. Read `docs/TASK.md` → Technical Requirements and reviewed the shared Button component.
+- **Decision & justification:** Use a CSS pseudo-element with an emoji, avoiding extra SVG markup.
+- **Concepts explained:** The button's text remains its accessible label while the decorative icon is supplied by CSS.
+- **TODO:** Add the emoji pseudo-element to SearchButton styles.
+
+## 2026-12-08 — Moving feature controls into component folders
+
+- **Did:** Moved CityInput, UnitsSelector, and SearchButton into individual folders with CSS and `index.ts` files; added the magnifying-glass emoji through `SearchButton.css` and passed a feature-specific class to the shared Button.
+- **Options considered:** Keep controls flat or colocate each component with its styles; inline SVG or a CSS pseudo-element for the icon.
+- **Decision & justification:** Use component folders and local CSS; use a CSS pseudo-element with an emoji to avoid additional SVG markup.
+- **Concepts explained:** The shared button class provides base styles, while `search-button` applies feature-specific styling; the visible button text remains its accessible name.
+- **TODO:** None for the component-folder and local-style refactor.
+
+## 2026-12-08 — Clarifying the city search field
+
+- **Did:** Added the requested `Search for a city` placeholder and made the magnifier's emoji font and size explicit in its CSS pseudo-element.
+- **Options considered:** Keep the existing CSS pseudo-element or render an emoji in JSX; the existing CSS approach was retained.
+- **Decision & justification:** The placeholder text was provided by the student; keep the already-selected CSS emoji approach and make its rendering more explicit.
+- **Concepts explained:** The placeholder is a hint for an empty controlled input and does not replace its React-controlled value.
+- **TODO:** Verify the icon in the student's browser; local browser rendering could not be inspected because Chromium is unavailable.
+
+## 2026-12-08 — Placing a magnifier inside the city input
+
+- **Did:** Added the decorative emoji magnifier inside the city input on its right side, keeping the native search input and its clear control; retained the button magnifier.
+- **Options considered:** Draw the decorative emoji with a wrapper pseudo-element or render it as a separate element; compare maintenance simplicity and interaction with the native search clear control. Read Feature 2 in `docs/TASK.md` and reviewed the shared Input.
+- **Decision & justification:** Use a CSS pseudo-element on a wrapper — “на данный момент простота”.
+- **Concepts explained:** The icon is decorative and should not interfere with the controlled input or its native search behavior.
+- **TODO:** None.

@@ -1,0 +1,7 @@
+.shared-select {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+}
