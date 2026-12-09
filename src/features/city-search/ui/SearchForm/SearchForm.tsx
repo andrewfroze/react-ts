@@ -25,7 +25,7 @@ export function SearchForm() {
         <CityInput />
         <div className="city-search-form__controls">
           <UnitsSelector />
-          <SearchButton />
+          <SearchButton disabled={searchContext.citySearch.length === 0} />
         </div>
       </form>
     </ContentSection>

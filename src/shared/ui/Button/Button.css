@@ -7,4 +7,14 @@
   background: var(--color-primary);
   cursor: pointer;
   font: inherit;
+  transition:
+    background 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    border-color 0.3s ease-in-out;
+
+  &:disabled {
+    border-color: var(--color-disabled);
+    color: var(--color-surface);
+    background: var(--color-disabled);
+  }
 }
