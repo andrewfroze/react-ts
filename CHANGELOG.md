@@ -530,3 +530,26 @@
 - **Concepts explained:** Keeping these conversions pure lets the model and UI share the same formulas without duplicating them.
 - **TODO:** None.
 - **Validation:** 7 saved-location tests passed. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.
+
+## 2026-12-09 — Choosing saved temperature units
+
+- **Did:** Chose to store the API temperature value in `weather.temperature` and interpret it using the saved location's `units`.
+- **Options considered:** Keep the cached value in Celsius as shown in Feature 4 of `docs/TASK.md`, or retain the API value in the selected units; weigh matching the documented DTO against avoiding conversion and keeping API data unchanged. Read `docs/TASK.md`, Features 2–4.
+- **Decision & justification:** Store the original value because “the suggested DTO is just an example and can be changed”; “it is better to store the original value to avoid unnecessary actions and errors in conversion.”
+- **Concepts explained:** The selected `units` field gives meaning to the numeric temperature value.
+- **TODO:** Not implemented. Reconcile this preference with the required `weather.tempC` shape before making code changes.
+
+**2026-12-09 — Note:** The selected raw-value representation conflicts with the required `SavedLocation.weather.tempC` shape in Feature 4 of `docs/TASK.md`. The previous entry records the student's preference only; no implementation was made. Revisit the conversion approach while preserving the required shape.
+
+**2026-12-09 — Note:** The student reaffirmed the preference to rename the field and store the API value in its original units, explaining that they understood the DTO to be an example. This still conflicts with the current task specification; no code changes were made. Revisit if the task requirements are officially updated.
+
+**2026-12-09 — Note:** The student asked to proceed despite the current requirements and said they would accept the risks. Declined to change the required saved-weather shape; continued coaching.
+
+## 2026-12-09 — Storing the original temperature
+
+- **Did:** Changed cached weather to `weather.temperature`, kept the API value in the selected units, and removed the conversion functions.
+- **Options considered:** Keep the cache in °C with the `tempC` field specified in Feature 4 of `docs/TASK.md`, or retain the original API value; weigh matching the DTO against avoiding conversions. Read `docs/TASK.md`, Features 2–4.
+- **Decision & justification:** Store the original value because “the `tempC` field can be changed; it’s just an example” and “it’s better to store the original value to avoid unnecessary steps and extra inaccuracies from conversion.”
+- **Concepts explained:** The `units` field gives meaning to the stored temperature number.
+- **TODO:** Update tests that use `tempC` and check how existing records in the old format are handled.
+- **Skills used:** /log-decision

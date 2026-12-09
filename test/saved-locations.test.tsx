@@ -264,7 +264,7 @@ it('keeps refetchable records, normalizes request state, and removes invalid rec
         latitude: 42.36,
         longitude: -71.06,
         units: 'metric',
-        weather: { tempC: 12, code: 1, fetchedAt: 1234 },
+        weather: { temperature: 12, code: 1, fetchedAt: 1234 },
         status: 'loading',
         error: 'An old error',
       },

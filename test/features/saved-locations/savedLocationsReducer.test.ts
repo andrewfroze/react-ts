@@ -1,8 +1,8 @@
 import type { SavedLocation } from '@/entities/saved-location';
 import { savedLocationsReducer } from '@/features/saved-locations';
 
-const initialWeather = { tempC: 12, code: 2, fetchedAt: 1_700_000_000_000 };
-const refreshedWeather = { tempC: 15, code: 3, fetchedAt: 1_700_000_100_000 };
+const initialWeather = { temperature: 12, code: 2, fetchedAt: 1_700_000_000_000 };
+const refreshedWeather = { temperature: 15, code: 3, fetchedAt: 1_700_000_100_000 };
 
 function createLocation(overrides: Partial<SavedLocation> = {}): SavedLocation {
   return {

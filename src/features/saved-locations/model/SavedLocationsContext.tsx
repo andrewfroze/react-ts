@@ -2,7 +2,6 @@ import { createContext, useCallback, type Dispatch, type PropsWithChildren } fro
 import type { SavedLocation, SavedLocationWeather } from '@/entities/saved-location';
 import type { CurrentWeather, GeocodingCandidate } from '@/shared/api/open-meteo';
 import { useLocalStorage } from '@/shared/hooks';
-import { fahrenheitToCelsius } from '@/shared/utils';
 import { savedLocationsReducer, type SavedLocationsAction } from './savedLocationsReducer';
 import { deserializeSavedLocations } from './savedLocationsStorage';
 
@@ -19,11 +18,8 @@ interface SavedLocationsContextValue {
 export const SavedLocationsContext = createContext<SavedLocationsContextValue | null>(null);
 
 function toSavedWeather(weather: CurrentWeather): SavedLocationWeather {
-  const tempC =
-    weather.units === 'metric' ? weather.temperature : fahrenheitToCelsius(weather.temperature);
-
   return {
-    tempC,
+    temperature: weather.temperature,
     code: weather.weatherCode,
     fetchedAt: Date.now(),
   };

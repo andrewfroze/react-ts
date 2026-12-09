@@ -3,7 +3,7 @@ import type { Units } from '@/entities/weather/model';
 export type SavedLocationStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export interface SavedLocationWeather {
-  tempC: number;
+  temperature: number;
   code: number;
   fetchedAt: number;
 }

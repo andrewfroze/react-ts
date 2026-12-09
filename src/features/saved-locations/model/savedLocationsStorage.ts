@@ -19,10 +19,10 @@ function parseWeather(value: unknown): SavedLocationWeather | undefined {
     return undefined;
   }
 
-  const { tempC, code, fetchedAt } = value;
+  const { temperature, code, fetchedAt } = value;
   if (
-    typeof tempC !== 'number' ||
-    !Number.isFinite(tempC) ||
+    typeof temperature !== 'number' ||
+    !Number.isFinite(temperature) ||
     typeof code !== 'number' ||
     !Number.isFinite(code) ||
     typeof fetchedAt !== 'number' ||
@@ -31,7 +31,7 @@ function parseWeather(value: unknown): SavedLocationWeather | undefined {
     return undefined;
   }
 
-  return { tempC, code, fetchedAt };
+  return { temperature, code, fetchedAt };
 }
 
 function parseLocation(value: unknown): ParsedLocation {
