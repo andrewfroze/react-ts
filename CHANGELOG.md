@@ -553,3 +553,31 @@
 - **Concepts explained:** The `units` field gives meaning to the stored temperature number.
 - **TODO:** Update tests that use `tempC` and check how existing records in the old format are handled.
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Scoping the refetch duplicate test
+
+- **Did:** Limited the additional duplicate-refetch coverage to the user-accessible UI path; did not add a test that triggers a second request through the context.
+- **Options considered:** Test only a repeated interaction with the disabled button, or add a second context-level test that supersedes a pending request; compare reachable user behavior with coverage of an internal action sequence. Read `docs/README.md` → Testing strategy (Vitest / RTL).
+- **Decision & justification:** Test the UI path only because “второй сценарий недостижим в реальном приложении поэтому имеет низкий приоритет.”
+- **Concepts explained:** A request-count assertion can check the visible interaction's network effect without depending on reducer internals.
+- **TODO:** Add the UI test: start one refetch, try clicking again while pending, and verify no extra request starts.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Testing duplicate saved-location refetches
+
+- **Did:** Decided to add a behavior test for a repeated refetch while the first refetch is loading.
+- **Options considered:** Treat the disabled-button assertion as sufficient, or add a repeated-action test that checks the network request count; compare a visible UI guard with evidence that no duplicate request is sent. Read `docs/README.md` → Vitest / RTL.
+- **Decision & justification:** Add the test because “лучше себя обезопасить и покрыть тестами повторный рефетч, несмотря на то, что кнопка задизейблена.”
+- **Concepts explained:** A disabled control is a user-facing guard; a mocked request count can verify whether an extra network request occurs.
+- **TODO:** Sketch the test interaction and expected request count before implementation.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Verifying duplicate-refetch protection
+
+- **Did:** Extended the saved-location refetch flow test to attempt another click while the first request is pending and assert that the total request count remains three.
+- **Options considered:** Followed the selected UI-only scope rather than testing an inaccessible context-level superseding request.
+- **Decision & justification:** Keep the test focused on the user-accessible path because “второй сценарий недостижим в реальном приложении поэтому имеет низкий приоритет.”
+- **Concepts explained:** The disabled button is checked as a user-facing guard, and the mocked fetch count confirms that repeating the interaction sends no extra request.
+- **TODO:** No remaining work for this test. Full `pnpm format` still reports an issue in `src/shared/ui/Button/Button.css`.
+- **Validation:** `pnpm exec vitest run test/saved-locations.test.tsx` (7 passed), `pnpm build`, `pnpm lint`, and targeted formatting check passed.
+- **Skills used:** /log-decision

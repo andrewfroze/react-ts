@@ -102,7 +102,7 @@ it('adds and updates the same location, then removes it', async () => {
   expect(within(savedSection).getByText('No saved locations yet.')).toBeInTheDocument();
 });
 
-it('refetches a saved location without changing the search Results section', async () => {
+it('ignores a repeated refetch click while keeping the search Results section unchanged', async () => {
   const user = userEvent.setup();
   let resolveRefetch: ((response: Response) => void) | undefined;
   fetchMock
@@ -133,6 +133,9 @@ it('refetches a saved location without changing the search Results section', asy
   });
   const refreshIcon = getRefreshIcon(refetchButton);
   expectRefetchButtonAnimating(refetchButton, refreshIcon);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  await user.click(refetchButton);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
   expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
 
   await act(() => {
