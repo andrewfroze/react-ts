@@ -581,3 +581,75 @@
 - **TODO:** No remaining work for this test. Full `pnpm format` still reports an issue in `src/shared/ui/Button/Button.css`.
 - **Validation:** `pnpm exec vitest run test/saved-locations.test.tsx` (7 passed), `pnpm build`, `pnpm lint`, and targeted formatting check passed.
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Designing widget-level Error Boundaries
+
+- **Did:** Chose separate Error Boundaries for the search and saved-locations widgets, with a reset action in each fallback and a test trigger outside the boundaries.
+- **Options considered:** One boundary around `SearchPage` or one per widget; reset the failed subtree or reload the page; log the full `Error` and component stack or only the message; place the trigger inside or outside the protected subtree. Compared failure scope, recovery scope, diagnostic value, and how to trigger a render-time failure. Read `docs/README.md` → Error Boundary (React docs).
+- **Decision & justification:** Use per-widget boundaries because “it is more user-friendly not to disturb working widgets during recovery.” Reset only the failed widget because “if an error occurs in one component, there is no need to re-render everything.” Log the error and component stack because “the component stack will make it easier to find the source of the error.” Put the trigger outside the boundary so it can target a component and demonstrate different error scenarios.
+- **Concepts explained:** Error Boundaries catch render errors in descendants, not exceptions thrown directly by event handlers; the trigger must cause a descendant to throw during rendering.
+- **TODO:** Sketch how the trigger selects a widget and how reset clears that widget's error state before implementation.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Finalizing the Error Boundary trigger
+
+- **Did:** Chose one trigger button per widget, with local trigger state in each outer wrapper; the trigger causes a descendant render error, and the widget's Error Boundary handles fallback and recovery.
+- **Options considered:** Separate trigger buttons or one shared selector; state in each widget wrapper or shared `SearchPage` state. Compared clarity of target selection, state isolation, and how recovery resets the trigger. Read `docs/README.md` → Error Boundary (React docs).
+- **Decision & justification:** Use a small icon button per widget because “it is easier to trigger”; keep state in each wrapper to “isolate the states and have them live only in the wrapper.” The click changes state; the child throws during the next render, not in the click handler. Reset clears the trigger state and Error Boundary state so the child can render normally.
+- **Concepts explained:** Error Boundaries catch render errors in descendants, not event-handler exceptions; changing state schedules the render where the child can throw.
+- **TODO:** Implement the class boundary, widget wrappers, and fallback/test trigger behavior.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Choosing Error Boundary logging and fallback content
+
+- **Did:** Chose centralized error logging and a generic user-facing fallback with Retry.
+- **Options considered:** Use `console.error` directly or add a shared logger; show a neutral fallback message or expose `error.message`. Compared control of logging behavior and user-facing detail. Read `docs/README.md` → Error Boundary (React docs).
+- **Decision & justification:** Add a centralized logger because “it is better to control the logging logic and method in one place.” Show a neutral fallback because “it is user-friendly.”
+- **Concepts explained:** Diagnostic details can be logged while the UI presents a clear, non-technical recovery message.
+- **TODO:** Implement the logger call, generic fallback, and Retry behavior.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Testing Error Boundary behavior
+
+- **Did:** Chose both a focused Error Boundary test and widget-level RTL integration tests.
+- **Options considered:** Test only the boundary contract, test only the integrated trigger/fallback flow, or test both; compare isolation of fallback/logging/retry with coverage of widget boundaries and neighboring UI. Read `docs/README.md` → Testing (Vitest / RTL).
+- **Decision & justification:** Use both “to check not only the widget in isolation, but also that it does not affect neighboring widgets and that the fallback allows a rerender.”
+- **Concepts explained:** Focused tests cover boundary behavior; RTL integration tests cover the user-visible trigger, isolation, and recovery without asserting internal state.
+- **TODO:** Implement the logger, boundary, widget triggers, and corresponding tests.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Locating the Error Boundary component
+
+- **Did:** Chose `src/shared/ui` for the reusable `ErrorBoundary` class component.
+- **Options considered:** Place it in `src/shared/ui` or `src/app`; compare reusability across widget boundaries with application-specific composition. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** Use `src/shared/ui` because “ErrorBoundary is a reusable infrastructure UI component that does not depend on a specific page or application business logic.”
+- **Concepts explained:** Shared UI components can be reused by multiple widgets without owning page-specific state.
+- **TODO:** Implement the class component and wire it into each widget wrapper.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Choosing Error Boundary state shape
+
+- **Did:** Chose to store only `hasError` in Error Boundary state.
+- **Options considered:** Store only the fallback flag or also retain the `Error` in state; compare whether render needs error details with logging them directly in `componentDidCatch`. Read `docs/README.md` → Error Boundary (React docs).
+- **Decision & justification:** Store only `hasError` because “the error message will be neutral and not depend on the details.”
+- **Concepts explained:** `componentDidCatch` receives the error for logging; state only needs values used by rendering.
+- **TODO:** Implement the selected state shape.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Extending Error Boundary granularity
+
+- **Did:** Added nested render-error triggers around individual candidate items and selected weather details, in addition to the widget-level triggers.
+- **Options considered:** Keep one trigger/boundary per widget or add nested boundaries for individual result subtrees; compare failure isolation and remaining usable content with the number of triggers and test scope. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** Add deeper triggers “to trigger errors deeper and handle them there, not only inside the widget, so the rest of the widget’s content can load.”
+- **Concepts explained:** The nearest Error Boundary contains a render error to its protected subtree; siblings outside it can continue rendering.
+- **TODO:** Verify that a failure in one candidate/details subtree leaves neighboring result content available.
+- **Skills used:** /log-decision
+
+## 2026-12-09 — Restoring WeatherDetails styling
+
+- **Did:** Restored `.weather-search-results__details` around `WeatherDetails` inside `RenderErrorTrigger`.
+- **Options considered:** Place the class wrapper outside the trigger so it also styles the fallback, or inside the trigger around only `WeatherDetails`; compare styling scope. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** Put the wrapper inside the trigger because “the whole component needs to be wrapped with the same wrapper.”
+- **Concepts explained:** A boundary replaces its children with fallback UI; a class inside the boundary does not style that fallback.
+- **TODO:** None.
+- **Skills used:** /log-decision

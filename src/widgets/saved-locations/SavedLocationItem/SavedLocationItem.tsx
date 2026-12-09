@@ -4,6 +4,7 @@ import { SavedLocationsContext } from '@/features/saved-locations';
 import { getCurrentWeather, type CurrentWeather } from '@/shared/api/open-meteo';
 import { Button, RefreshIcon } from '@/shared/ui';
 import './SavedLocationItem.css';
+import { RenderErrorTrigger } from '@/shared/ui/RenderErrorTrigger/RenderErrorTrigger';
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unable to load weather. Please try again.';
@@ -132,15 +133,17 @@ export function SavedLocationItem({ location }: { location: SavedLocation }) {
 
   return (
     <li className="saved-location-item">
-      <SavedLocationDetails location={location} />
-      <SavedLocationActions
-        location={location}
-        isLoading={location.status === 'loading'}
-        isAnimating={isAnimating}
-        onRemove={removeLocation}
-        onRefetch={startRefetch}
-        onAnimationIteration={finishAnimation}
-      />
+      <RenderErrorTrigger>
+        <SavedLocationDetails location={location} />
+        <SavedLocationActions
+          location={location}
+          isLoading={location.status === 'loading'}
+          isAnimating={isAnimating}
+          onRemove={removeLocation}
+          onRefetch={startRefetch}
+          onAnimationIteration={finishAnimation}
+        />
+      </RenderErrorTrigger>
     </li>
   );
 }

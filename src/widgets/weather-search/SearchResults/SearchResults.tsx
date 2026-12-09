@@ -4,6 +4,7 @@ import { SearchContext, type WeatherSearchState } from '@/features/city-search/m
 import { SavedLocationsContext } from '@/features/saved-locations';
 import { Button, ContentSection, Spinner } from '@/shared/ui';
 import './SearchResults.css';
+import { RenderErrorTrigger } from '@/shared/ui/RenderErrorTrigger/RenderErrorTrigger';
 
 function getCandidateLabel(candidate: GeocodingCandidate): string {
   return [candidate.name, candidate.admin1, candidate.country].filter(Boolean).join(', ');
@@ -72,19 +73,23 @@ function CandidateItem({
 
   return (
     <li className="weather-search-results__item">
-      <Button
-        className="weather-search-results__location"
-        type="button"
-        aria-expanded={isSelected}
-        onClick={() => onSelect(candidate)}
-      >
-        {getCandidateLabel(candidate)}
-      </Button>
-      {isSelected && (
-        <div className="weather-search-results__details">
-          <WeatherDetails state={state} candidate={candidate} />
-        </div>
-      )}
+      <RenderErrorTrigger>
+        <Button
+          className="weather-search-results__location"
+          type="button"
+          aria-expanded={isSelected}
+          onClick={() => onSelect(candidate)}
+        >
+          {getCandidateLabel(candidate)}
+        </Button>
+        {isSelected && (
+          <RenderErrorTrigger>
+            <div className="weather-search-results__details">
+              <WeatherDetails state={state} candidate={candidate} />
+            </div>
+          </RenderErrorTrigger>
+        )}
+      </RenderErrorTrigger>
     </li>
   );
 }
