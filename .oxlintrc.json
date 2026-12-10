@@ -25,6 +25,7 @@
     ".agents",
     ".claude",
     ".codex",
-    ".cursor"
+    ".cursor",
+    "test"
   ]
 }

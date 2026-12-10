@@ -800,3 +800,12 @@
 - **Decision & justification:** Continue with student-authored tests so they can explain the assertions and the behavior they protect.
 - **Concepts explained:** Table-driven cases can compare every supported code with its scene; an unsupported code should yield no scene and no rendered canvas.
 - **TODO:** Student writes the resolver mapping tests and the unsupported-code Canvas render test; review them and run the test suite.
+
+## 2026-12-11 — Reviewing weather-scene tests
+
+- **Did:** Reviewed tests for supported/unsupported code mappings, scene configs, Canvas omission for unknown codes, engine switching/lifecycle, and individual weather scene renderers.
+- **Options considered:** Followed the selected mock-based resolver/engine approach with manual visual inspection.
+- **Decision & justification:** The tests cover the requested code-to-scene mapping and unsupported Canvas behavior, with additional scene and engine coverage.
+- **Concepts explained:** The canvas mock verifies scene/render calls, not actual pixel appearance; jsdom reports `getContext()` as unimplemented in the existing UI tests.
+- **TODO:** Remove the unused `vi` import in `test/shared/ui/WeatherCanvas/scenes/thunderstorm/rain.test.ts` and format the test files and `vite.config.ts`; rerun lint, format, and build.
+- **Validation:** All 254 tests passed (23 files). `pnpm lint` and `pnpm build` fail due the unused `vi` import; `pnpm format` reports formatting issues in 18 files.
