@@ -514,6 +514,33 @@
 - **TODO:** None.
 - **Validation:** 24 tests passed; coverage is 89.65% statements, 81.37% branches, 100% functions, and 89.43% lines. `pnpm lint`, `pnpm format`, `pnpm build`, and `git diff --check` passed.
 
+## 2026-12-10 — Testing ErrorBoundary recovery
+
+- **Did:** Added focused tests for render-error fallback/retry and for normal children rendering unchanged without an ErrorBoundary wrapper element.
+- **Options considered:** Followed the existing decision to test the ErrorBoundary contract independently as well as integrated widget behavior; asserted user-visible fallback and restored content rather than internal state.
+- **Decision & justification:** Implemented the previously selected boundary test scope: verify the fallback after a descendant throws, recovery after clicking Retry, and unaffected normal rendering.
+- **Concepts explained:** Error Boundaries catch descendant render errors; retry also needs the triggering child state reset so it can render successfully again.
+- **TODO:** None.
+- **Validation:** Both targeted tests passed. `pnpm lint`, `pnpm format`, and `git diff --check` passed.
+
+## 2026-12-10 — Testing RenderErrorTrigger
+
+- **Did:** Added a focused RTL test for the trigger, fallback, and Retry recovery flow.
+- **Options considered:** Test only the main trigger → fallback → Retry → restored-content flow, or additionally verify trigger-button disabled/visibility state; compare essential user-facing behavior with lower-priority button state detail. Read `docs/README.md` → Error Boundary and Testing (Vitest / RTL).
+- **Decision & justification:** Test only the main flow because “the goal is just to cover the basic states; this is additional low-priority functionality.”
+- **Concepts explained:** The trigger must cause a descendant render failure for the Error Boundary to catch it; Retry resets both boundary and trigger state.
+- **TODO:** None.
+- **Validation:** The targeted test passed. `pnpm lint`, `pnpm format`, and `git diff --check` passed.
+
+## 2026-12-10 — Testing shared Input and Select
+
+- **Did:** Added focused RTL tests for controlled typing in `Input` and option selection in `Select`.
+- **Options considered:** Test native-prop/class forwarding directly, or exercise controlled Input/Select interactions with RTL and assert accessible labels and user-visible values; compare wrapper implementation details with user-observable behavior. Read `docs/README.md` → Testing (Vitest / RTL).
+- **Decision & justification:** Test controlled interactions because “it is important to check that the user sees the components in the correct state.”
+- **Concepts explained:** A controlled field reflects parent state; user interaction updates that state through the native change event.
+- **TODO:** None.
+- **Validation:** Both targeted tests passed. `pnpm lint`, `pnpm format`, and `git diff --check` passed.
+
 ## 2026-12-09 — Choosing the temperature utility location
 
 - **Did:** Recorded where shared Fahrenheit/Celsius conversion functions should live.
