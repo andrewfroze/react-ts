@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { createRain, drawRain } from '@/shared/ui/weather/WeatherCanvas/scenes/thunderstorm/rain';
 
