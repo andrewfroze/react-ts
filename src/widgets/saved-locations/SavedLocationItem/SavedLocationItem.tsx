@@ -5,6 +5,10 @@ import { getCurrentWeather, type CurrentWeather } from '@/shared/api/open-meteo'
 import { Button, RefreshIcon } from '@/shared/ui';
 import './SavedLocationItem.css';
 import { RenderErrorTrigger } from '@/shared/ui/RenderErrorTrigger/RenderErrorTrigger';
+import { WeatherCanvas } from '@/shared/ui/weather/WeatherCanvas/WeatherCanvas';
+import { WeatherIcon } from '@/shared/ui/weather/WeatherIcon/WeatherIcon';
+import { TEMPERATURE_EMOJI } from '@/shared/ui/weather/WeatherIcon/weatherEmojiResolver';
+import { formatDate } from '@/shared/utils/time';
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unable to load weather. Please try again.';
@@ -44,14 +48,16 @@ function SavedLocationDetails({ location }: { location: SavedLocation }) {
   return (
     <div className="saved-location-item__details">
       <h3>{location.name}</h3>
-      {temperature !== null && <p>Temperature: {temperature}</p>}
-      {location.weather !== undefined && <p>Weather code: {location.weather.code}</p>}
-      {fetchedAt !== undefined && (
+      {temperature !== null && (
         <p>
-          Updated:{' '}
-          <time dateTime={new Date(fetchedAt).toISOString()}>
-            {new Date(fetchedAt).toLocaleString()}
-          </time>
+          {' '}
+          {TEMPERATURE_EMOJI} {temperature}
+        </p>
+      )}
+      {location.weather && <WeatherIcon weatherCode={location.weather.code} />}
+      {fetchedAt && (
+        <p>
+          <time dateTime={formatDate(new Date(fetchedAt))}>{formatDate(new Date(fetchedAt))}</time>
         </p>
       )}
       {location.status === 'error' && location.error !== undefined && (
@@ -106,17 +112,13 @@ export function SavedLocationItem({ location }: { location: SavedLocation }) {
   if (savedLocations === null) {
     throw new Error('SavedLocationItem must be rendered inside SavedLocationsProvider.');
   }
-
   const { completeRefetch, failRefetch, removeLocation, requestRefetch } = savedLocations;
-
   useEffect(() => {
     if (location.status !== 'loading') {
       return;
     }
-
     const controller = new AbortController();
     fetchLocationWeather(location, controller.signal, completeRefetch, failRefetch);
-
     return () => controller.abort();
   }, [completeRefetch, failRefetch, location]);
 
@@ -132,18 +134,23 @@ export function SavedLocationItem({ location }: { location: SavedLocation }) {
   }
 
   return (
-    <li className="saved-location-item">
-      <RenderErrorTrigger>
-        <SavedLocationDetails location={location} />
-        <SavedLocationActions
-          location={location}
-          isLoading={location.status === 'loading'}
-          isAnimating={isAnimating}
-          onRemove={removeLocation}
-          onRefetch={startRefetch}
-          onAnimationIteration={finishAnimation}
-        />
-      </RenderErrorTrigger>
+    <li className="weather-item-container">
+      <div className="saved-location-item__canvas-container">
+        {location.weather && <WeatherCanvas weatherCode={location.weather.code} />}
+        <RenderErrorTrigger>
+          <div className="saved-location-item">
+            <SavedLocationDetails location={location} />
+            <SavedLocationActions
+              location={location}
+              isLoading={location.status === 'loading'}
+              isAnimating={isAnimating}
+              onRemove={removeLocation}
+              onRefetch={startRefetch}
+              onAnimationIteration={finishAnimation}
+            />
+          </div>
+        </RenderErrorTrigger>
+      </div>
     </li>
   );
 }

@@ -29,9 +29,24 @@
 
 .weather-search-results__details {
   padding: 0.75rem;
-  border-left: 0.25rem solid var(--color-primary);
-  background: var(--color-surface);
-  border-radius: 5px 0 0 5px;
+  border-bottom: 0.25rem solid var(--color-primary);
+  border-radius: 5px;
+}
+
+.weather-search-results__canvas-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 8px;
+  border-radius: 5px;
+}
+
+.weather-search-results__canvas-container:not(:has(canvas)) {
+  color: var(--color-text);
+}
+
+.weather-search-results__canvas-container:has(canvas) {
+  color: var(--color-button-text);
 }
 
 .weather-search-results__weather {

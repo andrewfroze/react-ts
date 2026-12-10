@@ -77,7 +77,7 @@ it('adds and updates the same location, then removes it', async () => {
   await user.click(addButton);
 
   const savedSection = await findSavedLocationsSection();
-  expect(within(savedSection).getByText('Temperature: 68 °F')).toBeInTheDocument();
+  expect(within(savedSection).getByText('🌡️ 68 °F')).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Search' }));
   await user.click(
@@ -91,7 +91,7 @@ it('adds and updates the same location, then removes it', async () => {
   );
   await user.click(updateButton);
 
-  expect(within(savedSection).getByText('Temperature: 70 °F')).toBeInTheDocument();
+  expect(within(savedSection).getByText('🌡️ 70 °F')).toBeInTheDocument();
   expect(within(savedSection).getAllByRole('listitem')).toHaveLength(1);
 
   await user.click(
@@ -136,7 +136,7 @@ it('ignores a repeated refetch click while keeping the search Results section un
   expect(fetchMock).toHaveBeenCalledTimes(3);
   await user.click(refetchButton);
   expect(fetchMock).toHaveBeenCalledTimes(3);
-  expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
+  expect(within(savedSection).getByText('🌡️ 12 °C')).toBeInTheDocument();
 
   await act(() => {
     if (resolveRefetch === undefined) {
@@ -145,8 +145,8 @@ it('ignores a repeated refetch click while keeping the search Results section un
     resolveRefetch(jsonResponse({ current: { temperature_2m: 16, weather_code: 3 } }));
   });
 
-  expect(await within(savedSection).findByText('Temperature: 16 °C')).toBeInTheDocument();
-  expect(within(resultsSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
+  expect(await within(savedSection).findByText('🌡️ 16 °C')).toBeInTheDocument();
+  expect(within(resultsSection).getByText('🌡️ 12 °C')).toBeInTheDocument();
   expectRefetchButtonAnimating(refetchButton, refreshIcon);
   fireEvent.animationIteration(refreshIcon);
   await waitFor(() => expect(refetchButton).toBeEnabled());
@@ -175,7 +175,7 @@ it('shows a refetch error while keeping the previous weather visible', async () 
   expect(await within(savedSection).findByRole('alert')).toHaveTextContent(
     'Open-Meteo request failed with status 503.',
   );
-  expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
+  expect(within(savedSection).getByText('🌡️ 12 °C')).toBeInTheDocument();
 });
 
 it('aborts an in-flight refetch when the saved location is removed', async () => {
@@ -234,13 +234,13 @@ it('restores saved locations and refreshed weather after a fresh app mount', asy
       name: 'Refetch Boston, Massachusetts, United States',
     }),
   );
-  expect(await within(savedSection).findByText('Temperature: 16 °C')).toBeInTheDocument();
+  expect(await within(savedSection).findByText('🌡️ 16 °C')).toBeInTheDocument();
 
   firstMount.unmount();
   render(<SearchPage />);
 
   const restoredSection = await findSavedLocationsSection();
-  expect(within(restoredSection).getByText('Temperature: 16 °C')).toBeInTheDocument();
+  expect(within(restoredSection).getByText('🌡️ 16 °C')).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(3);
 });
 
@@ -280,7 +280,7 @@ it('keeps refetchable records, normalizes request state, and removes invalid rec
   expect(await within(savedSection).findByRole('alert')).toHaveTextContent(
     'Some saved location data could not be restored and was removed.',
   );
-  expect(within(savedSection).getByText('Temperature: 12 °C')).toBeInTheDocument();
+  expect(within(savedSection).getByText('🌡️ 12 °C')).toBeInTheDocument();
   expect(
     within(savedSection).getByRole('button', {
       name: 'Refetch Boston, Massachusetts, United States',

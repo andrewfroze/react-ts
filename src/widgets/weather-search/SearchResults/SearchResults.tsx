@@ -5,6 +5,9 @@ import { SavedLocationsContext } from '@/features/saved-locations';
 import { Button, ContentSection, Spinner } from '@/shared/ui';
 import './SearchResults.css';
 import { RenderErrorTrigger } from '@/shared/ui/RenderErrorTrigger/RenderErrorTrigger';
+import { TEMPERATURE_EMOJI } from '@/shared/ui/weather/WeatherIcon/weatherEmojiResolver';
+import { WeatherIcon } from '@/shared/ui/weather/WeatherIcon/WeatherIcon';
+import { WeatherCanvas } from '@/shared/ui/weather/WeatherCanvas/WeatherCanvas';
 
 function getCandidateLabel(candidate: GeocodingCandidate): string {
   return [candidate.name, candidate.admin1, candidate.country].filter(Boolean).join(', ');
@@ -43,9 +46,9 @@ function WeatherDetails({
     <div className="weather-search-results__weather">
       <div className="weather-search-results__weather-details">
         <p>
-          Temperature: {weather.temperature} {weather.units === 'metric' ? '°C' : '°F'}
+          {TEMPERATURE_EMOJI} {weather.temperature} {weather.units === 'metric' ? '°C' : '°F'}
         </p>
-        <p>Weather code: {weather.weatherCode}</p>
+        <WeatherIcon weatherCode={weather.weatherCode} />
       </div>
       <Button
         type="button"
@@ -83,11 +86,14 @@ function CandidateItem({
           {getCandidateLabel(candidate)}
         </Button>
         {isSelected && (
-          <RenderErrorTrigger>
-            <div className="weather-search-results__details">
-              <WeatherDetails state={state} candidate={candidate} />
-            </div>
-          </RenderErrorTrigger>
+          <div className="weather-search-results__canvas-container">
+            {state.weather && <WeatherCanvas weatherCode={state.weather.weatherCode} />}
+            <RenderErrorTrigger>
+              <div className="weather-search-results__details">
+                <WeatherDetails state={state} candidate={candidate} />
+              </div>
+            </RenderErrorTrigger>
+          </div>
         )}
       </RenderErrorTrigger>
     </li>

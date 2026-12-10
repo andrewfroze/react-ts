@@ -680,3 +680,123 @@
 - **Concepts explained:** A boundary replaces its children with fallback UI; a class inside the boundary does not style that fallback.
 - **TODO:** None.
 - **Skills used:** /log-decision
+
+## 2026-12-10 — Visual direction: weather-specific scenes
+
+- **Did:** Selected a visual direction with a distinct palette and recognizable background treatment for each weather condition; temperature text shifts from cool to warm hues.
+- **Options considered:** A single consistent background or condition-specific scenes; visual changes driven by weather code versus temperature; compare recognizability of the weather with readability of the current temperature.
+- **Decision & justification:** Use backgrounds, typography styling, and icons keyed to the weather code, with temperature hue keyed to temperature. The background should visibly depict the condition (for example, falling rain or snow) rather than only changing to a matching solid color.
+- **Concepts explained:** Weather condition and temperature can drive separate visual cues, so the scene identifies the condition while the temperature color communicates cold-to-hot.
+- **TODO:** Choose the weather scenes and their visual elements before implementation.
+
+## 2026-12-10 — Weather scene categories
+
+- **Did:** Narrowed the weather scenes: omit wind, include fog, and use a general cold-weather scene for freezing conditions.
+- **Options considered:** Add or omit a wind-specific scene; represent fog separately or fold it into clouds; give freezing drizzle/rain a dedicated scene or use the cold-weather treatment. Compared clarity of the condition with the visual complexity of the scene set.
+- **Decision & justification:** Omit wind; include fog; use a cold-weather scene for icy conditions because “я до конца не понимаю, как должен выглядеть [гололед], поэтому просто сделай под холодную погоду.”
+- **Concepts explained:** Windiness needs wind data separate from the listed weather codes; freezing precipitation can be visually grouped under a cold-weather treatment.
+- **TODO:** Decide how to prepare the raster icons from the supplied image before implementation.
+
+## 2026-12-10 — Transparent weather icons
+
+- **Did:** Chose to prepare the supplied weather icons with transparent backgrounds for use over animated scenes.
+- **Options considered:** Keep the white background or remove it; compare contrast and blending with a moving background.
+- **Decision & justification:** Use transparent icons so they “красиво смотрелись на анимированном фоне.”
+- **Concepts explained:** Transparency lets the scene show around the icon instead of placing a white rectangle over it.
+- **TODO:** Before implementation, sketch the code-to-scene mapping and the motion each scene should show.
+
+## 2026-12-10 — Clear and cloudy code mapping
+
+- **Did:** Mapped weather codes 0 and 1 to the clear scene, and codes 2 and 3 to the cloudy scene.
+- **Options considered:** Group codes by the scene they describe; compare the code descriptions in the supplied Open-Meteo weather-code table.
+- **Decision & justification:** Clear = 0, 1; cloudy = 2, 3, as specified by the student.
+- **Concepts explained:** Weather codes are grouped by their documented descriptions rather than interpolated numerically.
+- **TODO:** Map the remaining codes to rain, snow, fog, thunderstorm, and cold-weather scenes, and decide the animation for each.
+
+## 2026-12-10 — Separate freezing scene
+
+- **Did:** Chose a distinct freezing scene for codes 56, 57, 66, and 67 rather than folding them into the general cold-weather treatment.
+- **Options considered:** Use one general cold-weather scene or a separate freezing scene; compare how clearly different cold conditions remain visually distinguishable. Referenced the supplied weather-code and animation table.
+- **Decision & justification:** Use a separate freezing scene because “тогда разные состояния холодной погоды будут визуально отличаться.”
+- **Concepts explained:** Freezing precipitation can be distinguished from ordinary snow or rain with its own scene.
+- **TODO:** Confirm the complete code-to-scene mapping and animation plan before implementation; clarify the student's reason for preferring emoji icons over cropped image icons.
+
+## 2026-12-10 — Weather emoji icons
+
+- **Did:** Chose weather emoji instead of cropping icons from the supplied image.
+- **Options considered:** Use emoji or prepare individual cropped icons with transparent backgrounds; compare the effort of sourcing and preparing assets and how they sit over an animated background.
+- **Decision & justification:** Use emoji because “добавить иконки через emoji проще, чем искать соответствующую иконку отдельно и вырезать фон.”
+- **Concepts explained:** Emoji avoid preparing separate image assets for each weather state.
+- **TODO:** Confirm the complete code-to-scene mapping and animation plan before implementation.
+
+## 2026-12-10 — Confirming the full weather scene plan
+
+- **Did:** Consolidated the supplied scene table with the student's decisions: clear `0, 1`; cloudy `2, 3`; fog `45, 48`; rain `51–55, 61–65, 80–82`; snow `71–77, 85–86`; thunderstorm `95–99`; freezing `56–57, 66–67`. Use the supplied animation descriptions and weather emoji.
+- **Options considered:** Treat the attachment as background reference or as the proposed mapping and animation plan; reconcile its freezing scene with the student's earlier choice of a general cold-weather scene.
+- **Decision & justification:** Use the supplied mapping/animation plan, with a separate freezing scene because different cold-weather states should look different.
+- **Concepts explained:** Weather-code categories map explicitly to scenes; freezing precipitation codes are assigned to freezing rather than ordinary rain.
+- **TODO:** None for the visual mapping and animation concept. Implementation decisions remain gated until the student sketches the component/data flow.
+
+## 2026-12-10 — WeatherCanvas input and rendering condition
+
+- **Did:** Chose to pass the weather code to the shared Canvas component, resolve the scene inside it, and render it from the parent only when weather data exists.
+- **Options considered:** Pass the weather code and resolve a scene in Canvas; pass a resolved scene from each parent; or pass the complete weather object. Compared where the code-to-scene mapping lives and how absent weather is handled.
+- **Decision & justification:** Pass the weather code and handle the scene inside Canvas; “если weather пустой, то канвас вообще не создавать в родителе.”
+- **Concepts explained:** Saved locations can have no cached weather, so the parent can omit the Canvas until data exists.
+- **TODO:** None for the Canvas prop and conditional rendering decisions.
+
+## 2026-12-10 — Note: implementation request
+
+- **Did:** The student asked me to begin implementing the visual weather scenes. I declined to write the feature and continued coaching.
+- **Options considered:** Assistant-written implementation or student-written slices with coaching and review.
+- **Decision & justification:** Continue with student-authored code so the student can explain and defend the implementation.
+- **Concepts explained:** A pure weather-code-to-scene resolver can be developed and reviewed as a small first slice.
+- **TODO:** Student drafts the resolver; review it before connecting Canvas.
+
+## 2026-12-10 — Note: changelog updated directly
+
+- **Did:** Recorded that the student updated the design decisions in `CHANGELOG.md` directly before this session.
+- **Options considered:** Keep the existing design record unchanged or append a factual note to preserve the decision-log history.
+- **Decision & justification:** Appended this note without changing the student's design entries.
+- **Concepts explained:** —
+- **TODO:** Review the student's weather-code resolver draft before connecting the Canvas component.
+
+## 2026-12-10 — Reviewing the weather-scene resolver draft
+
+- **Did:** Reviewed the student's draft mapping for all agreed weather-code groups and recorded behavior for unmapped codes.
+- **Options considered:** Use a clear-scene fallback, represent an unmapped code as no scene, or use a neutral fallback; describe the sparse lookup with `Partial<Record<number, WeatherScene>>` or a total `Record<number, WeatherScene>`.
+- **Decision & justification:** Return no scene for an unknown code and use a partial record because “when accessing by key TypeScript accounts for the possibility of `undefined`.”
+- **Concepts explained:** A numeric record type can suggest all keys resolve, while sparse mappings need to account for missing keys in both their type and lookup result.
+- **TODO:** Choose the resolver's file location, then add the student-authored mapping and review it before connecting `WeatherCanvas`.
+
+## 2026-12-10 — Choosing the weather-scene resolver location
+
+- **Did:** Recorded where the weather-code-to-scene resolver will live.
+- **Options considered:** Keep it next to `WeatherCanvas`, which owns scene resolution, or place it in `shared/utils` for broader reuse; compare the current consumer and whether the mapping is needed outside the Canvas.
+- **Decision & justification:** Keep the resolver beside `WeatherCanvas` because “I think Canvas will be its only consumer.”
+- **Concepts explained:** Co-locating a component-specific mapping keeps its visual representation logic with its consumer.
+- **TODO:** Add the resolver draft in the `WeatherCanvas` folder and review it before wiring the Canvas.
+
+## 2026-12-10 — Choosing weather-scene test scope
+
+- **Did:** Recorded a test strategy for the weather scene renderer.
+- **Options considered:** Exercise each scene factory with a mocked `CanvasRenderingContext2D`, or test code-to-scene routing and engine draw/resize/switch behavior with a mock; compare fidelity to rendering behavior, coupling to Canvas drawing commands, and mock maintenance. For visual pixel correctness, choose either manual browser inspection or an actual Canvas test implementation.
+- **Decision & justification:** Use mock-based resolver/engine tests plus manual visual inspection because “I already checked it manually; the important thing is that the right scene is selected and drawn over the parent at the parent's full size.”
+- **Concepts explained:** Mock Canvas tests can verify scene selection and drawing lifecycle, while visual appearance and layout dimensions need a real rendered canvas to inspect.
+- **TODO:** Resolve the implementation's current fallback for unmapped weather codes, then add student-authored resolver/engine tests.
+
+## 2026-12-10 — Choosing behavior for unknown weather codes
+
+- **Did:** Reconfirmed how the Canvas should handle a weather code absent from the scene mapping.
+- **Options considered:** Render no scene, add a neutral unknown scene, or use the existing cloudy fallback; compare avoiding a false weather indication with maintaining a constant background.
+- **Decision & justification:** Do not create a Canvas scene for an unrecognized code because “if the weather isn't recognized, the Canvas isn't needed so as not to confuse the user.”
+- **Concepts explained:** The resolver must preserve the absence of a match through the rendering layer rather than replacing it with a misleading known condition.
+- **TODO:** Update the student's implementation to respect this result, then add resolver/engine tests for supported mappings, drawing lifecycle, and unsupported codes.
+
+## 2026-12-11 — Note: student requested assistant-authored Canvas tests
+
+- **Did:** The student asked me to write the weather-code and unsupported-Canvas tests; I redirected the implementation to the student and offered a focused test checklist.
+- **Options considered:** Assistant-authored tests or student-authored tests with review and coaching.
+- **Decision & justification:** Continue with student-authored tests so they can explain the assertions and the behavior they protect.
+- **Concepts explained:** Table-driven cases can compare every supported code with its scene; an unsupported code should yield no scene and no rendered canvas.
+- **TODO:** Student writes the resolver mapping tests and the unsupported-code Canvas render test; review them and run the test suite.

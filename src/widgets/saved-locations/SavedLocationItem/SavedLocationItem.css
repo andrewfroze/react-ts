@@ -1,9 +1,33 @@
+.weather-item-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 2px solid var(--color-primary);
+}
+
+.saved-location-item__canvas-container {
+  position: relative;
+  width: 100%;
+}
+
+.saved-location-item__canvas-container:not(:has(canvas)) {
+  color: var(--color-text);
+}
+
+.saved-location-item__canvas-container:has(canvas) {
+  color: var(--color-button-text);
+}
+
 .saved-location-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 0;
+  padding: 1rem;
   border-bottom: 1px solid var(--color-border);
 }
 

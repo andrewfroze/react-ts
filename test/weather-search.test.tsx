@@ -61,7 +61,7 @@ it('submits the selected units and loads weather after a city is chosen', async 
 
   await user.click(cityOption);
 
-  expect(await screen.findByText('Temperature: 68 °F')).toBeInTheDocument();
+  expect(await screen.findByText('🌡️ 68 °F')).toBeInTheDocument();
   expect(cityOption).toHaveAttribute('aria-expanded', 'true');
   expect(String(fetchMock.mock.calls[1]?.[0])).toContain('latitude=39.8');
   expect(String(fetchMock.mock.calls[1]?.[0])).toContain('longitude=-89.6');
