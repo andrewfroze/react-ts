@@ -6,6 +6,10 @@
   border: 2px solid var(--color-primary);
 }
 
+.weather-item-container:has(button:disabled) canvas {
+  filter: grayscale(100%);
+}
+
 .saved-location-item__canvas-container {
   position: relative;
   width: 100%;

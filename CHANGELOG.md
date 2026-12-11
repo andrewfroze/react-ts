@@ -585,7 +585,7 @@
 
 - **Did:** Limited the additional duplicate-refetch coverage to the user-accessible UI path; did not add a test that triggers a second request through the context.
 - **Options considered:** Test only a repeated interaction with the disabled button, or add a second context-level test that supersedes a pending request; compare reachable user behavior with coverage of an internal action sequence. Read `docs/README.md` → Testing strategy (Vitest / RTL).
-- **Decision & justification:** Test the UI path only because “второй сценарий недостижим в реальном приложении поэтому имеет низкий приоритет.”
+- **Decision & justification:** Test the UI path only because “the second scenario is unreachable in the real application, so it has low priority.”
 - **Concepts explained:** A request-count assertion can check the visible interaction's network effect without depending on reducer internals.
 - **TODO:** Add the UI test: start one refetch, try clicking again while pending, and verify no extra request starts.
 - **Skills used:** /log-decision
@@ -594,7 +594,7 @@
 
 - **Did:** Decided to add a behavior test for a repeated refetch while the first refetch is loading.
 - **Options considered:** Treat the disabled-button assertion as sufficient, or add a repeated-action test that checks the network request count; compare a visible UI guard with evidence that no duplicate request is sent. Read `docs/README.md` → Vitest / RTL.
-- **Decision & justification:** Add the test because “лучше себя обезопасить и покрыть тестами повторный рефетч, несмотря на то, что кнопка задизейблена.”
+- **Decision & justification:** Add the test because “it is better to be safe and test a repeated refetch, even though the button is disabled.”
 - **Concepts explained:** A disabled control is a user-facing guard; a mocked request count can verify whether an extra network request occurs.
 - **TODO:** Sketch the test interaction and expected request count before implementation.
 - **Skills used:** /log-decision
@@ -603,7 +603,7 @@
 
 - **Did:** Extended the saved-location refetch flow test to attempt another click while the first request is pending and assert that the total request count remains three.
 - **Options considered:** Followed the selected UI-only scope rather than testing an inaccessible context-level superseding request.
-- **Decision & justification:** Keep the test focused on the user-accessible path because “второй сценарий недостижим в реальном приложении поэтому имеет низкий приоритет.”
+- **Decision & justification:** Keep the test focused on the user-accessible path because “the second scenario is unreachable in the real application, so it has low priority.”
 - **Concepts explained:** The disabled button is checked as a user-facing guard, and the mocked fetch count confirms that repeating the interaction sends no extra request.
 - **TODO:** No remaining work for this test. Full `pnpm format` still reports an issue in `src/shared/ui/Button/Button.css`.
 - **Validation:** `pnpm exec vitest run test/saved-locations.test.tsx` (7 passed), `pnpm build`, `pnpm lint`, and targeted formatting check passed.
@@ -693,7 +693,7 @@
 
 - **Did:** Narrowed the weather scenes: omit wind, include fog, and use a general cold-weather scene for freezing conditions.
 - **Options considered:** Add or omit a wind-specific scene; represent fog separately or fold it into clouds; give freezing drizzle/rain a dedicated scene or use the cold-weather treatment. Compared clarity of the condition with the visual complexity of the scene set.
-- **Decision & justification:** Omit wind; include fog; use a cold-weather scene for icy conditions because “я до конца не понимаю, как должен выглядеть [гололед], поэтому просто сделай под холодную погоду.”
+- **Decision & justification:** Omit wind; include fog; use a cold-weather scene for icy conditions because “I do not fully understand what [freezing conditions] should look like, so just make it look like cold weather.”
 - **Concepts explained:** Windiness needs wind data separate from the listed weather codes; freezing precipitation can be visually grouped under a cold-weather treatment.
 - **TODO:** Decide how to prepare the raster icons from the supplied image before implementation.
 
@@ -701,7 +701,7 @@
 
 - **Did:** Chose to prepare the supplied weather icons with transparent backgrounds for use over animated scenes.
 - **Options considered:** Keep the white background or remove it; compare contrast and blending with a moving background.
-- **Decision & justification:** Use transparent icons so they “красиво смотрелись на анимированном фоне.”
+- **Decision & justification:** Use transparent icons so they “look good on the animated background.”
 - **Concepts explained:** Transparency lets the scene show around the icon instead of placing a white rectangle over it.
 - **TODO:** Before implementation, sketch the code-to-scene mapping and the motion each scene should show.
 
@@ -717,7 +717,7 @@
 
 - **Did:** Chose a distinct freezing scene for codes 56, 57, 66, and 67 rather than folding them into the general cold-weather treatment.
 - **Options considered:** Use one general cold-weather scene or a separate freezing scene; compare how clearly different cold conditions remain visually distinguishable. Referenced the supplied weather-code and animation table.
-- **Decision & justification:** Use a separate freezing scene because “тогда разные состояния холодной погоды будут визуально отличаться.”
+- **Decision & justification:** Use a separate freezing scene because “different cold-weather conditions will then look different.”
 - **Concepts explained:** Freezing precipitation can be distinguished from ordinary snow or rain with its own scene.
 - **TODO:** Confirm the complete code-to-scene mapping and animation plan before implementation; clarify the student's reason for preferring emoji icons over cropped image icons.
 
@@ -725,7 +725,7 @@
 
 - **Did:** Chose weather emoji instead of cropping icons from the supplied image.
 - **Options considered:** Use emoji or prepare individual cropped icons with transparent backgrounds; compare the effort of sourcing and preparing assets and how they sit over an animated background.
-- **Decision & justification:** Use emoji because “добавить иконки через emoji проще, чем искать соответствующую иконку отдельно и вырезать фон.”
+- **Decision & justification:** Use emoji because “adding emoji icons is easier than finding each corresponding icon and cutting out its background.”
 - **Concepts explained:** Emoji avoid preparing separate image assets for each weather state.
 - **TODO:** Confirm the complete code-to-scene mapping and animation plan before implementation.
 
@@ -741,7 +741,7 @@
 
 - **Did:** Chose to pass the weather code to the shared Canvas component, resolve the scene inside it, and render it from the parent only when weather data exists.
 - **Options considered:** Pass the weather code and resolve a scene in Canvas; pass a resolved scene from each parent; or pass the complete weather object. Compared where the code-to-scene mapping lives and how absent weather is handled.
-- **Decision & justification:** Pass the weather code and handle the scene inside Canvas; “если weather пустой, то канвас вообще не создавать в родителе.”
+- **Decision & justification:** Pass the weather code and handle the scene inside Canvas; “if weather is empty, do not create the Canvas in the parent at all.”
 - **Concepts explained:** Saved locations can have no cached weather, so the parent can omit the Canvas until data exists.
 - **TODO:** None for the Canvas prop and conditional rendering decisions.
 
@@ -809,3 +809,38 @@
 - **Concepts explained:** The canvas mock verifies scene/render calls, not actual pixel appearance; jsdom reports `getContext()` as unimplemented in the existing UI tests.
 - **TODO:** Remove the unused `vi` import in `test/shared/ui/WeatherCanvas/scenes/thunderstorm/rain.test.ts` and format the test files and `vite.config.ts`; rerun lint, format, and build.
 - **Validation:** All 254 tests passed (23 files). `pnpm lint` and `pnpm build` fail due the unused `vi` import; `pnpm format` reports formatting issues in 18 files.
+
+## 2026-12-11 — Decision log reconciliation
+
+- **Did:** Translated the remaining Russian quotations into English and reviewed later entries against earlier decisions. The original decision history remains above; the quotations are translations, not verbatim English statements.
+- **Options considered:** Read earlier decisions in isolation or alongside later revisions and the current implementation.
+- **Decision & justification:** This is a reconciliation of recorded choices, not a new student decision. Later entries supersede earlier choices as follows:
+  - **Search context:** The page-owned state and separate city/units providers were replaced by one provider holding both values, to simplify provider composition. Async request logic was later extracted into `useWeatherSearch` to separate API data from UI state.
+  - **Saved locations:** Duplicates and history snapshots were replaced by unique locations identified by exact coordinates. Add updates an existing match; refetch updates the saved item, leaves search Results unchanged, and shows progress in the row. Cached weather remains visible during loading; the student's specific justification for retaining it is still owed.
+  - **Persistence hook:** The initially selected state-like API was replaced by a reducer-like API to avoid reworking the existing reducer flow.
+  - **Saved temperature:** The initial Celsius `tempC` representation was replaced in the implementation by the API value in `weather.temperature`, interpreted using `units`, to avoid conversions. This is the student's recorded preference, but it conflicts with the required `weather.tempC` shape in Feature 4; the requirement conflict remains unresolved.
+  - **Weather scenes:** A separate freezing scene superseded the general cold-weather treatment; emoji superseded the planned cropped transparent icons. Unknown codes produce no scene.
+  - **Error Boundaries:** Per-widget boundaries were supplemented by nested boundaries for candidate items and weather details to isolate deeper failures.
+  - **Tests:** The user-accessible repeated-refetch test was added; the context-level scenario was not selected. The later weather-scene review records that resolver and Canvas tests were written, superseding earlier requests to draft them.
+- **Concepts explained:** Earlier TODOs describe the state at the time of each entry; they are not automatically current.
+- **TODO:**
+  - **Unresolved — not student's call:** Reconcile the implemented `weather.temperature` representation with the required `weather.tempC` shape. Decide how to handle existing stored records if the representation changes. The current deserializer does not recognize old `tempC` weather and discards that weather with a warning while retaining valid location data.
+  - **Justification still owed:** Explain why cached weather should remain visible during a refetch.
+  - **Unresolved — current attribution differs from the logged choice:** The Icons8 image is still used, but the footer credit was removed in commit `f8dff68`. The earlier choice and the stated preference for no link also conflict. Clarify the intended icon and applicable license/attribution before changing either.
+  - **Verification pending:** The unused test import mentioned in the last review was removed in commit `567807d`; the current lint, formatting, build, and test results have not been rechecked as part of this reconciliation.
+
+## 2026-12-11 — Clarifying saved weather and icon attribution
+
+- **Did:** Recorded the student's explanations and reported clarification from the course author. No implementation was changed.
+- **Options considered:** Retain or hide cached weather during refetch; store the temperature in Celsius or in the units returned by the API; retain or remove the Icons8 attribution link.
+- **Decision & justification:** Keep old weather visible during refetch “so as not to break the interface.” The student suggested that a gray filter could indicate that it is stale; this is a proposal, not an implemented or finalized change. Store the temperature in the received units “to avoid conversion”; the student reports that the course author said in the course chat that the DTO may be changed. The student removed the icon link because this is not a production project.
+- **Concepts explained:** A non-production project is not automatically exempt from an asset's license terms.
+- **TODO:** The reported DTO clarification has not been independently verified against the written specification; check it if needed for assessment. Decide how to handle existing `tempC` records if they need to be retained. Verify the applicable Icons8 license and whether attribution is required for this use. Decide whether to apply a gray filter before implementing it.
+
+## 2026-12-11 — Adding a refetch grayscale filter
+
+- **Did:** The student added a CSS grayscale filter to the saved-location weather canvas when the row contains a disabled button.
+- **Options considered:** Keep cached weather visible without a visual change or gray it out during refetch.
+- **Decision & justification:** Apply a gray filter to indicate that the visible weather is not current, while keeping the interface intact.
+- **Concepts explained:** The refetch button can remain disabled while its completion animation finishes, even after the request has completed; the selector follows the button state rather than the request status directly.
+- **TODO:** Check whether the filter should persist during the completion animation and how stale weather should appear after an error or when there is no canvas.
