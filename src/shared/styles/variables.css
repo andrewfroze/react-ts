@@ -1,0 +1,40 @@
+:root {
+  /* Backgrounds */
+  --color-background: #080f2b;
+  --color-surface: #111d40;
+  --color-surface-secondary: #1a2b52;
+  --color-surface-hover: #263b65;
+
+  /* Text */
+  --color-text: #e8eeff;
+  --color-button-text: #000000;
+  --color-text-secondary: #a9b9da;
+  --color-text-muted: #778bb5;
+
+  /* Borders */
+  --color-border: #293b64;
+  --color-border-hover: #405783;
+
+  /* Primary — sunset */
+  --color-primary: #ff9f68;
+  --color-primary-hover: #ff8950;
+  --color-primary-active: #ed753e;
+  --color-primary-text: #40200d;
+
+  /* Disabled */
+  --color-disabled: #344568;
+  --color-disabled-text: #e8eeff;
+
+  /* Inputs */
+  --color-input-background: #142344;
+  --color-input-hover: #1b2e52;
+  --color-input-focus: #20365e;
+  --color-input-border: #354b72;
+  --color-input-focus-border: #ffd76a;
+  --color-placeholder: #8293b5;
+
+  /* Status */
+  --color-success: #72d6a0;
+  --color-error: #f7516a;
+  --color-warning: #ffd76a;
+}

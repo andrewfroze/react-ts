@@ -1,0 +1,70 @@
+.weather-item-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 2px solid var(--color-primary);
+}
+
+.weather-item-container:has(button:disabled) canvas {
+  filter: grayscale(100%);
+}
+
+.saved-location-item__canvas-container {
+  position: relative;
+  width: 100%;
+}
+
+.saved-location-item__canvas-container:not(:has(canvas)) {
+  color: var(--color-text);
+}
+
+.saved-location-item__canvas-container:has(canvas) {
+  color: var(--color-button-text);
+}
+
+.saved-location-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.saved-location-item__details h3 {
+  margin: 0 0 0.5rem;
+}
+
+.saved-location-item__details p {
+  margin: 0.25rem 0;
+}
+
+.saved-location-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.saved-location-item__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.saved-location-item__actions button:disabled {
+  cursor: wait;
+}
+
+.saved-location-item__error {
+  color: #a32121;
+}
+
+@media (max-width: 36rem) {
+  .saved-location-item {
+    flex-direction: column;
+  }
+}

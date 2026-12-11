@@ -1,0 +1,37 @@
+.shared-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.shared-spinner__visual {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.2rem solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: shared-spinner-rotation 0.8s linear infinite;
+}
+
+.shared-spinner__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes shared-spinner-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shared-spinner__visual {
+    animation-duration: 2s;
+  }
+}

@@ -1,0 +1,10 @@
+.shared-content-section {
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.shared-content-section h2 {
+  margin-top: 0;
+}

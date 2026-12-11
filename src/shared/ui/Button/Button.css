@@ -1,0 +1,30 @@
+.shared-button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.375rem;
+  color: var(--color-button-text);
+  background: var(--color-primary);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background 0.3s ease-in-out,
+    color 0.3s ease-in-out,
+    border-color 0.3s ease-in-out,
+    transform 0.2s ease-in-out;
+
+  &:disabled {
+    border-color: var(--color-disabled);
+    color: var(--color-disabled-text);
+    background: var(--color-disabled);
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    background: var(--color-primary-active);
+    border-color: var(--color-primary-active);
+  }
+}

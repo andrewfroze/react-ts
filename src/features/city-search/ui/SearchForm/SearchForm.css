@@ -1,0 +1,19 @@
+.city-search-form,
+.city-search-form__field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.city-search-form {
+  gap: 1rem;
+}
+
+.city-search-form__controls {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.city-search-form__controls .city-search-form__field {
+  flex: 1;
+}

@@ -1,0 +1,11 @@
+.weather-search-widget {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 1.2fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 44rem) {
+  .weather-search-widget {
+    grid-template-columns: 1fr;
+  }
+}
