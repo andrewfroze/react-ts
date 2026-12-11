@@ -20,12 +20,16 @@ export function SearchForm() {
         onSubmit={(event) => {
           event.preventDefault();
           searchContext.submitSearch();
+          searchContext.setCitySearch('');
+          if (searchContext.cityInputRef.current) {
+            searchContext.cityInputRef.current.focus();
+          }
         }}
       >
         <CityInput />
         <div className="city-search-form__controls">
           <UnitsSelector />
-          <SearchButton disabled={searchContext.citySearch.length === 0} />
+          <SearchButton disabled={searchContext.citySearch.trim().length === 0} />
         </div>
       </form>
     </ContentSection>

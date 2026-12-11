@@ -1,7 +1,7 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentProps } from 'react';
 import './Input.css';
 
-type InputProps = ComponentPropsWithoutRef<'input'>;
+type InputProps = ComponentProps<'input'>;
 
 export function Input({ className, ...props }: InputProps) {
   return <input className={className ? `shared-input ${className}` : 'shared-input'} {...props} />;

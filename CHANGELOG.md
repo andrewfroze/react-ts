@@ -844,3 +844,19 @@
 - **Decision & justification:** Apply a gray filter to indicate that the visible weather is not current, while keeping the interface intact.
 - **Concepts explained:** The refetch button can remain disabled while its completion animation finishes, even after the request has completed; the selector follows the button state rather than the request status directly.
 - **TODO:** Check whether the filter should persist during the completion animation and how stale weather should appear after an error or when there is no canvas.
+
+## 2026-12-11 — Empty search validation
+
+- **Did:** Recorded the student's desired behavior for an empty city search; no implementation was changed.
+- **Options considered:** The student introduced an inline validation message; validation timing and error dismissal have not yet been discussed.
+- **Decision & justification:** Show a validation error on the input saying that the field must not be empty. No separate justification was provided.
+- **Concepts explained:** The search form's submit handler covers both clicking Search and pressing Enter; the input is controlled by React state.
+- **TODO:** Choose the initial-focus approach and clarify when the validation message should disappear before implementing the behavior.
+
+## 2026-12-11 — Choosing search focus and empty-input behavior
+
+- **Did:** The student connected the input ref through the shared Input and disabled Search for whitespace-only input using `trim()`. Initial and post-submit focus and clearing remain to be implemented.
+- **Options considered:** Initial focus via `autoFocus` or an effect using a ref; an inline empty-input error or disabling submission for empty input. Compared initial and action-triggered focus, and the existing disabled-button behavior. Read `docs/hooks.md` → Ref and Effect.
+- **Decision & justification:** Use a ref for focus on actions and `useEffect` when the component loads. The student chose the disabled button as sufficient for empty input, superseding the earlier inline-error choice.
+- **Concepts explained:** In React 19 the ref can be passed through a component prop to the native input. The form submit handler covers the Search action and Enter.
+- **TODO:** The student adds initial focus and clears and refocuses the controlled input after submission, then verifies the interaction.
