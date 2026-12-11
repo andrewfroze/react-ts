@@ -21,4 +21,10 @@
   &:hover:not(:disabled) {
     transform: translateY(-2px);
   }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    background: var(--color-primary-active);
+    border-color: var(--color-primary-active);
+  }
 }
