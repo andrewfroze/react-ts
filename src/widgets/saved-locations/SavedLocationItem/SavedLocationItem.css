@@ -32,16 +32,6 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.saved-location-item:first-child {
-  padding-top: 0;
-}
-
-.saved-location-item:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
 }
 
 .saved-location-item__details h3 {
