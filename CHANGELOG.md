@@ -860,3 +860,14 @@
 - **Decision & justification:** Use a ref for focus on actions and `useEffect` when the component loads. The student chose the disabled button as sufficient for empty input, superseding the earlier inline-error choice.
 - **Concepts explained:** In React 19 the ref can be passed through a component prop to the native input. The form submit handler covers the Search action and Enter.
 - **TODO:** The student adds initial focus and clears and refocuses the controlled input after submission, then verifies the interaction.
+
+## 2026-12-11 — Completing search focus and updating the saved-location test
+
+- **Did:** The student added initial focus, clears and refocuses the search input on submit, and updated the saved-location test to enter the city again before searching.
+- **Options considered:** Followed the previously recorded ref/effect and disabled-empty-submit choices; adapted the test to the cleared input.
+- **Decision & justification:** Kept the student's selected behavior: use the ref for action-triggered focus and an effect on mount; disable Search for empty or whitespace-only input.
+- **Concepts explained:** Clearing the controlled input after submission disables the next search until a city is entered again; two complete searches produce four mocked fetch calls.
+- **TODO:** The updated test still contains an extra Search/candidate click pair after the second search; review whether those redundant interactions should be removed. Focus and clearing were inspected in code but not separately tested in this verification. Previous unrelated open items remain open.
+- **Validation:** `pnpm exec vitest run test/saved-locations.test.tsx test/weather-search.test.tsx` passed (12 tests); jsdom emitted Canvas `getContext()` warnings. The full suite, lint, formatting, and build were not run.
+
+**2026-12-11 — Note:** The student removed the redundant Search/candidate clicks. The targeted saved-location test passed; jsdom still emitted Canvas `getContext()` warnings.

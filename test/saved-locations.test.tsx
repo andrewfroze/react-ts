@@ -63,12 +63,18 @@ it('adds and updates the same location, then removes it', async () => {
     .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 68, weather_code: 2 } }))
     .mockResolvedValueOnce(jsonResponse(bostonCandidates))
     .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 70, weather_code: 3 } }));
+
   render(<SearchPage />);
 
   await user.type(screen.getByRole('searchbox', { name: 'City' }), 'Boston');
   await user.selectOptions(screen.getByRole('combobox', { name: 'Units' }), 'imperial');
+
   await searchAndSelectBoston(user);
-  const addButton = await screen.findByRole('button', { name: 'Add to saved locations' });
+
+  const addButton = await screen.findByRole('button', {
+    name: 'Add to saved locations',
+  });
+
   expect(addButton).toHaveAttribute('title', 'Add to saved locations');
   expect(within(addButton).getByAltText('')).toHaveAttribute(
     'src',
@@ -77,13 +83,20 @@ it('adds and updates the same location, then removes it', async () => {
   await user.click(addButton);
 
   const savedSection = await findSavedLocationsSection();
+
   expect(within(savedSection).getByText('🌡️ 68 °F')).toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Search' }));
-  await user.click(
-    await screen.findByRole('button', { name: 'Boston, Massachusetts, United States' }),
-  );
-  const updateButton = await screen.findByRole('button', { name: 'Update saved location' });
+  await user.type(screen.getByRole('searchbox', { name: 'City' }), 'Boston');
+  await searchAndSelectBoston(user);
+
+  await waitFor(() => {
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  const updateButton = await screen.findByRole('button', {
+    name: 'Update saved location',
+  });
+
   expect(updateButton).toHaveAttribute('title', 'Update saved location');
   expect(within(updateButton).getByAltText('')).toHaveAttribute(
     'src',
@@ -91,7 +104,8 @@ it('adds and updates the same location, then removes it', async () => {
   );
   await user.click(updateButton);
 
-  expect(within(savedSection).getByText('🌡️ 70 °F')).toBeInTheDocument();
+  expect(await within(savedSection).findByText('🌡️ 70 °F')).toBeInTheDocument();
+
   expect(within(savedSection).getAllByRole('listitem')).toHaveLength(1);
 
   await user.click(
@@ -99,6 +113,7 @@ it('adds and updates the same location, then removes it', async () => {
       name: 'Remove Boston, Massachusetts, United States',
     }),
   );
+
   expect(within(savedSection).getByText('No saved locations yet.')).toBeInTheDocument();
 });
 
